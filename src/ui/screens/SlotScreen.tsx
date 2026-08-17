@@ -205,7 +205,10 @@ export function SlotScreen({ game }: SlotScreenProps) {
     >
       {/* Rotulo de la maquina */}
       <div className="flex items-baseline justify-between px-1">
-        <h1 className="font-deco text-2xl font-black uppercase tracking-wider text-neon-magenta text-neon-soft sm:text-3xl">
+        <h1
+          className="font-deco text-2xl font-black uppercase tracking-wider text-neon-soft sm:text-3xl"
+          style={{ color: machine.palette.primary }}
+        >
           {t(machine.nameKey as 'machine.neon.name')}
         </h1>
         <span className="font-body text-[10px] uppercase tracking-widest text-chrome-mid">
