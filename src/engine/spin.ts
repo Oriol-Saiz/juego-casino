@@ -4,6 +4,7 @@ import { randInt } from './rng';
 import { REELS, ROWS, STICKY_WILD_LIFE, scalarFor } from './config';
 import { evaluate } from './evaluate';
 import { scatterPaysFor } from '@/data/paytable';
+import { triggersChestBonus } from './chestBonus';
 
 /**
  * ---------------------------------------------------------------------------
@@ -103,6 +104,9 @@ export function spin(math: MachineMath, options: SpinOptions, rng: Rng): SpinRes
     multiplier,
     scatterCount,
     triggeredFreeSpins: scatterCount >= math.scatterTrigger,
+    // El bonus se mira en el tablero natural: un wild expandido no debe crear
+    // ni destruir una activacion de bonus.
+    triggeredChestBonus: triggersChestBonus(board, math.bonusSymbol),
     anticipationFrom: anticipationReel(board, scatterSymbol, math.scatterTrigger),
     bet,
   };

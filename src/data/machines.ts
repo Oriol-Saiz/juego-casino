@@ -29,12 +29,14 @@ export const MACHINES: Record<MachineDef['id'], MachineDef> = {
       id: 'neon',
       // Medido con `npm run rtp`. Al escalar por RTP_TARGET / este valor, la
       // maquina paga exactamente el RTP anunciado.
-      measuredRtp: 0.9267,
+      measuredRtp: 0.9767,
       strips: NEON_STRIPS,
       paytable: NEON_PAYTABLE,
       expandingWildChance: 0.55,
       expandingWildChanceFree: 1,
       scatterTrigger: 3,
+      // Tres BAR en la fila central de los rodillos 1, 3 y 5.
+      bonusSymbol: 'BAR',
       stickyWilds: false,
     },
   },
@@ -49,7 +51,7 @@ export const MACHINES: Record<MachineDef['id'], MachineDef> = {
     palette: { primary: '#fbbf24', secondary: '#34d399', accent: '#60a5fa', bg: '#0b0703' },
     math: {
       id: 'egypt',
-      measuredRtp: 0.9134,
+      measuredRtp: 0.9707,
       strips: EGYPT_STRIPS,
       paytable: EGYPT_PAYTABLE,
       expandingWildChance: 0.2,
@@ -57,6 +59,7 @@ export const MACHINES: Record<MachineDef['id'], MachineDef> = {
       // gracia es quedarse pegado. Mezclar las dos cosas la hacia impagable.
       expandingWildChanceFree: 0,
       scatterTrigger: 3,
+      bonusSymbol: 'DIAMOND',
       // Los wilds se quedan pegados durante las tiradas gratis.
       stickyWilds: true,
     },

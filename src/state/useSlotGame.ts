@@ -255,7 +255,13 @@ export function useSlotGame(): SlotGameApi {
       return;
     }
 
-    // 3. El jackpot progresivo puede saltar en cualquier tirada.
+    // 3. Bonus de seleccion de cofres.
+    if (result.triggeredChestBonus) {
+      setState((s) => ({ ...s, phase: 'bonus' }));
+      return;
+    }
+
+    // 4. El jackpot progresivo puede saltar en cualquier tirada.
     // Proporcional a la apuesta: quien arriesga mas tiene mas opciones, que es
     // como funciona un jackpot progresivo de verdad.
     const jackpotChance = (result.bet / 1000) * JACKPOT_CHANCE_PER_1000_BET;
@@ -270,7 +276,7 @@ export function useSlotGame(): SlotGameApi {
       return;
     }
 
-    // 4. Fin de la tirada: vuelta a la calma (y al autoplay si esta activo).
+    // 5. Fin de la tirada: vuelta a la calma (y al autoplay si esta activo).
     setState((s) => ({ ...s, phase: 'idle' }));
   };
 

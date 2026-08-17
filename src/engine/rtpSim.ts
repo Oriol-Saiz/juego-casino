@@ -2,7 +2,8 @@ import type { MachineMath } from './types';
 import { createRng, type Rng } from './rng';
 import { spin } from './spin';
 import { createFreeSpins, isFreeSpinsOver, nextMultiplier, recordFreeSpin } from './freeSpins';
-import { winTier, type WinTier } from './config';
+import { scalarFor, winTier, type WinTier } from './config';
+import { autoPlayChests, chestPrizeCredits } from './chestBonus';
 
 /**
  * ---------------------------------------------------------------------------
@@ -18,6 +19,9 @@ import { winTier, type WinTier } from './config';
  */
 
 export interface SimStats {
+  /** Retorno que aporta el bonus de cofres. */
+  bonusRtp: number;
+  bonusTriggers: number;
   spins: number;
   wagered: number;
   returned: number;
@@ -51,6 +55,7 @@ export interface SimOptions {
 export function simulate(math: MachineMath, options: SimOptions = {}): SimStats {
   const { spins: totalSpins = 1_000_000, bet = 100, seed = 0xc0ffee } = options;
   const rng = options.rng ?? createRng(seed);
+  const scalar = scalarFor(math.measuredRtp);
 
   let wagered = 0;
   let baseReturned = 0;
@@ -58,6 +63,8 @@ export function simulate(math: MachineMath, options: SimOptions = {}): SimStats 
   let hits = 0;
   let freeTriggers = 0;
   let freeSpinsPlayed = 0;
+  let bonusReturned = 0;
+  let bonusTriggers = 0;
   let maxWin = 0;
 
   const tiers: Record<WinTier, number> = {
@@ -78,6 +85,14 @@ export function simulate(math: MachineMath, options: SimOptions = {}): SimStats 
     scatterHistogram[Math.min(5, result.scatterCount)]!++;
 
     let roundWin = result.totalWin;
+
+    // --- Bonus de seleccion de cofres -------------------------------------
+    if (result.triggeredChestBonus) {
+      bonusTriggers++;
+      const prize = chestPrizeCredits(autoPlayChests(rng), bet, scalar);
+      bonusReturned += prize;
+      roundWin += prize;
+    }
 
     // --- Tanda de tiradas gratis -------------------------------------------
     if (result.triggeredFreeSpins) {
@@ -100,7 +115,7 @@ export function simulate(math: MachineMath, options: SimOptions = {}): SimStats 
     tiers[winTier(roundWin, bet)]!++;
   }
 
-  const returned = baseReturned + freeReturned;
+  const returned = baseReturned + freeReturned + bonusReturned;
 
   return {
     spins: totalSpins,
@@ -109,6 +124,8 @@ export function simulate(math: MachineMath, options: SimOptions = {}): SimStats 
     rtp: returned / wagered,
     baseRtp: baseReturned / wagered,
     freeRtp: freeReturned / wagered,
+    bonusRtp: bonusReturned / wagered,
+    bonusTriggers,
     hitFrequency: hits / totalSpins,
     freeSpinsEvery: freeTriggers > 0 ? totalSpins / freeTriggers : Infinity,
     freeTriggers,
@@ -127,6 +144,8 @@ export function formatStats(s: SimStats): string {
     `RTP total ............ ${pct(s.rtp)}`,
     `  juego base ......... ${pct(s.baseRtp)}`,
     `  tiradas gratis ..... ${pct(s.freeRtp)}`,
+    `  bonus de cofres .... ${pct(s.bonusRtp)}`,
+    `bonus cada ........... ${s.bonusTriggers > 0 ? (s.spins / s.bonusTriggers).toFixed(0) : '-'} tiradas`,
     `frecuencia de premio . ${pct(s.hitFrequency)}`,
     `tiradas gratis cada .. ${s.freeSpinsEvery.toFixed(1)} tiradas`,
     `premio maximo ........ x${s.maxWinX.toFixed(1)}`,

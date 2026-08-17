@@ -15,6 +15,9 @@ import { nextMultiplier } from '@/engine/freeSpins';
 import { REELS, ROWS, TIMING } from '@/engine/config';
 import { audio } from '@/audio/AudioEngine';
 import { SYMBOLS } from '@/data/symbols';
+import { ChestBonusScreen } from './ChestBonusScreen';
+import { FreeSpinsIntro, FreeSpinsOutro } from './FreeSpinsOverlay';
+import { scatterSymbolOf } from '@/engine/spin';
 
 /**
  * ---------------------------------------------------------------------------
@@ -306,6 +309,34 @@ export function SlotScreen({ game }: SlotScreenProps) {
         freeSpinsMode={inFreeSpins}
         disabled={game.phase !== 'idle' && game.phase !== 'presenting'}
       />
+
+      {/* Entrada de las tiradas gratis */}
+      {game.phase === 'freeIntro' && game.result && (
+        <FreeSpinsIntro
+          scatterCount={game.result.scatterCount}
+          scatterSymbol={scatterSymbolOf(machine.math)}
+          onStart={game.startFreeSpins}
+        />
+      )}
+
+      {/* Resumen al acabar la tanda */}
+      {game.phase === 'freeOutro' && (
+        <FreeSpinsOutro
+          total={game.freeSpinsWin}
+          spinsPlayed={game.freeSpins?.played ?? 0}
+          bet={game.bet}
+          onClose={game.closeFreeOutro}
+        />
+      )}
+
+      {/* Bonus de cofres */}
+      {game.phase === 'bonus' && (
+        <ChestBonusScreen
+          bet={game.bet}
+          measuredRtp={machine.math.measuredRtp}
+          onFinish={game.finishBonus}
+        />
+      )}
 
       {/* Celebracion a pantalla completa */}
       {game.phase === 'celebrating' && (

@@ -91,6 +91,8 @@ export interface MachineMath {
   expandingWildChanceFree: number;
   /** Scatters necesarios para activar las tiradas gratis. */
   scatterTrigger: number;
+  /** Simbolo que activa el bonus de cofres en la fila central de 1, 3 y 5. */
+  bonusSymbol: SymbolId;
   /** Si los wilds se quedan pegados entre tiradas gratis (maquina egipcia). */
   stickyWilds: boolean;
 }
@@ -125,6 +127,8 @@ export interface SpinResult {
   multiplier: number;
   scatterCount: number;
   triggeredFreeSpins: boolean;
+  /** True si esta tirada activa el bonus de seleccion de cofres. */
+  triggeredChestBonus: boolean;
   /** Rodillos con anticipacion: 2 scatters ya visibles y este puede completar. */
   anticipationFrom: number | null;
   bet: number;

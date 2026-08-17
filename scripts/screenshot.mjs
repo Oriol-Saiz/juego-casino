@@ -61,6 +61,43 @@ if (want.has('celebrations')) {
 }
 
 // Gira hasta conseguir un premio y captura las lineas ganadoras
+// Pantallas de bonus (previsualizador de desarrollo)
+if (want.has('bonus')) {
+  await page.goto('http://localhost:5173/?dev=1', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(900);
+
+  await page.locator('button', { hasText: /^gratis$/ }).first().click();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${OUT}/20-free-intro.png` });
+  await page.locator('button', { hasText: /^(Empezar|Start)$/ }).first().click();
+  await page.waitForTimeout(400);
+
+  await page.locator('button', { hasText: /^cofres$/ }).first().click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${OUT}/21-chests-closed.png` });
+  // Abrir cofres hasta que aparezca el boton de cobrar
+  for (let i = 0; i < 7; i++) {
+    const chests = page.locator('button:has(svg):not(:has-text("MAX"))');
+    await page.evaluate((n) => {
+      const grid = document.querySelectorAll('.grid-cols-3 > button');
+      if (grid[n] && !grid[n].disabled) grid[n].click();
+    }, i);
+    await page.waitForTimeout(320);
+    const collect = page.locator('button', { hasText: /^(Cobrar|Collect)$/ });
+    if (await collect.count()) break;
+    void chests;
+  }
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/22-chests-won.png` });
+  const collect = page.locator('button', { hasText: /^(Cobrar|Collect)$/ });
+  if (await collect.count()) await collect.first().click();
+  await page.waitForTimeout(300);
+
+  await page.locator('button', { hasText: /^resumen$/ }).first().click();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${OUT}/23-free-outro.png` });
+}
+
 if (want.has('winshot')) {
   const spin = page.locator('button', { hasText: /^(GIRAR|SPIN)$/ });
   for (let i = 0; i < 40; i++) {
