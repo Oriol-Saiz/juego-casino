@@ -1,9 +1,66 @@
+import { useEffect, useState } from 'react';
+import { claimRefill, usePlayer } from './state/playerStore';
+import { useSlotGame } from './state/useSlotGame';
+import { DisclaimerScreen } from './ui/screens/DisclaimerScreen';
+import { SlotScreen } from './ui/screens/SlotScreen';
+import { SymbolDefs } from './ui/components/SymbolArt';
+import { CasinoBackdrop } from './ui/components/Marquee';
+import { TopBar } from './ui/components/TopBar';
+import { MACHINES } from './data/machines';
+
+export type Screen = 'slots' | 'lobby' | 'stats' | 'paytable' | 'missions' | 'achievements';
+
 export default function App() {
+  const state = usePlayer();
+  const game = useSlotGame();
+  const [screen, setScreen] = useState<Screen>('slots');
+
+  // Un reloj lento, solo para la cuenta atras de la recarga gratuita.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const machine = MACHINES[state.machine];
+
+  if (!state.seenDisclaimer) {
+    return (
+      <>
+        <CasinoBackdrop />
+        <SymbolDefs />
+        <DisclaimerScreen locale={state.locale} />
+      </>
+    );
+  }
+
   return (
-    <div className="grid h-full place-items-center bg-void-900">
-      <h1 className="font-deco text-6xl font-black tracking-widest text-neon-magenta text-neon">
-        NEON FORTUNE
-      </h1>
+    <div className="flex h-full flex-col">
+      <CasinoBackdrop primary={machine.palette.primary} secondary={machine.palette.secondary} />
+      <SymbolDefs />
+
+      <TopBar
+        state={state}
+        onNavigate={setScreen}
+        jackpot={state.jackpot}
+        refillNow={now}
+        onRefill={claimRefill}
+      />
+
+      <main className="flex flex-1 flex-col overflow-y-auto">
+        {screen === 'slots' && <SlotScreen game={game} />}
+        {screen !== 'slots' && (
+          <div className="grid flex-1 place-items-center">
+            <button
+              type="button"
+              onClick={() => setScreen('slots')}
+              className="font-deco text-xl uppercase tracking-widest text-neon-cyan"
+            >
+              {screen} — en construccion. Toca para volver.
+            </button>
+          </div>
+        )}
+      </main>
     </div>
   );
 }

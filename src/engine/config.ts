@@ -67,8 +67,13 @@ export const FREE_SPINS_RETRIGGER = 5;
 export const JACKPOT_SEED = 50_000;
 /** Porcentaje de cada apuesta que alimenta el jackpot (no sale de tus creditos). */
 export const JACKPOT_CONTRIBUTION = 0.02;
-/** Probabilidad por tirada de que salte el jackpot, proporcional a la apuesta. */
-export const JACKPOT_CHANCE_PER_1000_BET = 0.0004;
+/**
+ * Probabilidad de que salte el jackpot por cada 1000 creditos apostados.
+ * Con la apuesta por defecto (100) sale una vez cada 50.000 tiradas: es el
+ * momento raro del juego, y esta fuera del RTP (es un extra, no sale de lo
+ * apostado). En estadisticas se explica asi.
+ */
+export const JACKPOT_CHANCE_PER_1000_BET = 0.0002;
 
 /** Progresion del jugador. */
 export const XP_PER_SPIN = 4;

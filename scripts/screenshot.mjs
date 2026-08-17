@@ -1,0 +1,62 @@
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+
+/**
+ * Captura pantallas del juego para revisarlo sin abrir el navegador a mano.
+ * Uso:  npm run dev   (en otra terminal)
+ *       npm run shot -- disclaimer,idle,spin,many
+ */
+
+
+const OUT = process.env.SHOT_DIR ?? 'screenshots';
+const steps = process.argv[2] ?? 'disclaimer,idle,spin';
+
+mkdirSync(OUT, { recursive: true });
+
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+
+const errors = [];
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push(m.text());
+});
+page.on('pageerror', (e) => errors.push('PAGEERROR: ' + e.message));
+
+await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
+await page.waitForTimeout(1200);
+
+const want = new Set(steps.split(','));
+
+if (want.has('disclaimer')) await page.screenshot({ path: `${OUT}/01-disclaimer.png` });
+
+// Aceptar el aviso
+const accept = page.locator('button', { hasText: /quiero jugar|let me play/i });
+if (await accept.count()) {
+  await accept.first().click();
+  await page.waitForTimeout(900);
+}
+
+if (want.has('idle')) await page.screenshot({ path: `${OUT}/02-idle.png` });
+
+if (want.has('spin')) {
+  const spin = page.locator('button', { hasText: /^(GIRAR|SPIN)$/ });
+  await spin.first().click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/03-spinning.png` });
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: `${OUT}/04-stopped.png` });
+}
+
+if (want.has('many')) {
+  const spin = page.locator('button', { hasText: /^(GIRAR|SPIN)$/ });
+  for (let i = 0; i < 14; i++) {
+    if (await spin.count()) {
+      await spin.first().click({ force: true }).catch(() => {});
+    }
+    await page.waitForTimeout(1700);
+  }
+  await page.screenshot({ path: `${OUT}/05-after-many.png` });
+}
+
+console.log('ERRORES DE CONSOLA:', errors.length ? '\n' + errors.join('\n') : 'ninguno');
+await browser.close();
