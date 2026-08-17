@@ -17,5 +17,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Las simulaciones de RTP mueven millones de tiradas: necesitan margen.
+    testTimeout: 180_000,
   },
 });
