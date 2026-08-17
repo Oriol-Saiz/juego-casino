@@ -7,12 +7,16 @@ import { SymbolDefs } from './ui/components/SymbolArt';
 import { CasinoBackdrop } from './ui/components/Marquee';
 import { TopBar } from './ui/components/TopBar';
 import { MACHINES } from './data/machines';
+import { useAudioSetup } from './audio/useAudio';
+import { DevPreview, isDevPreviewEnabled } from './ui/DevPreview';
+import { BET_LEVELS } from './engine/config';
 
 export type Screen = 'slots' | 'lobby' | 'stats' | 'paytable' | 'missions' | 'achievements';
 
 export default function App() {
   const state = usePlayer();
   const game = useSlotGame();
+  useAudioSetup();
   const [screen, setScreen] = useState<Screen>('slots');
 
   // Un reloj lento, solo para la cuenta atras de la recarga gratuita.
@@ -61,6 +65,8 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {isDevPreviewEnabled() && <DevPreview bet={BET_LEVELS[state.betIndex] ?? 100} />}
     </div>
   );
 }

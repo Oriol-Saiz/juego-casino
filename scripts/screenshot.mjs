@@ -47,6 +47,36 @@ if (want.has('spin')) {
   await page.screenshot({ path: `${OUT}/04-stopped.png` });
 }
 
+// Celebraciones (usa el previsualizador de desarrollo)
+if (want.has('celebrations')) {
+  await page.goto('http://localhost:5173/?dev=1', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(900);
+  for (const tier of ['nice', 'big', 'mega', 'epic']) {
+    await page.locator('button', { hasText: new RegExp(`^${tier}$`, 'i') }).first().click();
+    await page.waitForTimeout(750);
+    await page.screenshot({ path: `${OUT}/10-win-${tier}.png` });
+    await page.locator('[role=presentation]').first().click({ position: { x: 20, y: 20 } });
+    await page.waitForTimeout(400);
+  }
+}
+
+// Gira hasta conseguir un premio y captura las lineas ganadoras
+if (want.has('winshot')) {
+  const spin = page.locator('button', { hasText: /^(GIRAR|SPIN)$/ });
+  for (let i = 0; i < 40; i++) {
+    await spin.first().click({ force: true }).catch(() => {});
+    await page.waitForTimeout(2600);
+    const lines = await page.evaluate(
+      () => document.querySelectorAll('svg polyline').length,
+    );
+    if (lines > 0) {
+      await page.screenshot({ path: `${OUT}/06-win-lines.png` });
+      console.log(`premio encontrado en la tirada ${i + 1} (${lines / 2} lineas dibujadas)`);
+      break;
+    }
+  }
+}
+
 if (want.has('many')) {
   const spin = page.locator('button', { hasText: /^(GIRAR|SPIN)$/ });
   for (let i = 0; i < 14; i++) {
