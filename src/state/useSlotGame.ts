@@ -21,6 +21,7 @@ import {
 } from '@/engine/freeSpins';
 import { MACHINES } from '@/data/machines';
 import { player, usePlayer } from './playerStore';
+import { recordEvent } from './progression';
 
 /**
  * ---------------------------------------------------------------------------
@@ -142,8 +143,25 @@ export function useSlotGame(): SlotGameApi {
 
       // Los creditos se ingresan ya; el contador solo anima lo que ya es tuyo.
       // Una tirada gratis no vuelve a cobrar apuesta: solo suma el premio.
-      if (!free) player.recordSpin(result.bet, result.totalWin);
-      else if (result.totalWin > 0) player.recordExtraWin(result.totalWin, 'plain');
+      let leveledUp: number | null = null;
+      if (!free) {
+        leveledUp = player.recordSpin(result.bet, result.totalWin).leveledUp;
+      } else if (result.totalWin > 0) {
+        player.recordExtraWin(result.totalWin, 'plain');
+      }
+
+      // Todo lo que ocurre pasa por el motor de progresion: misiones, logros y
+      // avisos salen de aqui y de ningun otro sitio.
+      recordEvent({
+        kind: 'spin',
+        bet: result.bet,
+        win: result.totalWin,
+        tier,
+        result,
+        free,
+        maxBet: result.bet === BET_LEVELS[BET_LEVELS.length - 1],
+      });
+      if (leveledUp !== null) recordEvent({ kind: 'levelUp', level: leveledUp });
 
       const presentMs =
         result.totalWin > 0
@@ -242,6 +260,12 @@ export function useSlotGame(): SlotGameApi {
 
       if (isFreeSpinsOver(updated)) {
         player.recordExtraWin(0, 'free');
+        recordEvent({
+          kind: 'freeSpinsEnd',
+          total: updated.accumulated,
+          spins: updated.played,
+          retriggers: updated.retriggers,
+        });
         setState((s) => ({ ...s, phase: 'freeOutro' }));
       } else {
         later(() => runSpin(true, updated), retriggered ? 1200 : TIMING.autoplayGap);
@@ -269,6 +293,7 @@ export function useSlotGame(): SlotGameApi {
       const amount = player.get().jackpot;
       player.recordExtraWin(amount, 'jackpot');
       player.resetJackpot();
+      recordEvent({ kind: 'jackpot', amount });
       setState((s) => ({ ...s, phase: 'celebrating', jackpotHit: amount, tier: 'epic' }));
       later(() => {
         setState((s) => ({ ...s, phase: 'idle', jackpotHit: 0 }));
@@ -336,10 +361,14 @@ export function useSlotGame(): SlotGameApi {
     setState((s) => ({ ...s, phase: 'idle', freeSpins: null, sticky: [] }));
   }, []);
 
-  const finishBonus = useCallback((prize: number) => {
-    player.recordExtraWin(prize, 'bonus');
-    setState((s) => ({ ...s, phase: 'idle' }));
-  }, []);
+  const finishBonus = useCallback(
+    (prize: number) => {
+      player.recordExtraWin(prize, 'bonus');
+      recordEvent({ kind: 'chestBonus', prize, bet });
+      setState((s) => ({ ...s, phase: 'idle' }));
+    },
+    [bet],
+  );
 
   const skipPresentation = useCallback(() => {
     const s = stateRef.current;

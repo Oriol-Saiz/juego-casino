@@ -1,17 +1,32 @@
 import { useEffect, useState } from 'react';
 import { claimRefill, usePlayer } from './state/playerStore';
 import { useSlotGame } from './state/useSlotGame';
+import { ensureDailyMissions, recordEvent } from './state/progression';
 import { DisclaimerScreen } from './ui/screens/DisclaimerScreen';
 import { SlotScreen } from './ui/screens/SlotScreen';
+import { StatsScreen } from './ui/screens/StatsScreen';
+import { MissionsScreen } from './ui/screens/MissionsScreen';
+import { PaytableScreen } from './ui/screens/PaytableScreen';
+import { LobbyScreen } from './ui/screens/LobbyScreen';
 import { SymbolDefs } from './ui/components/SymbolArt';
 import { CasinoBackdrop } from './ui/components/Marquee';
 import { TopBar } from './ui/components/TopBar';
+import { TrophyToasts } from './ui/components/TrophyToast';
 import { MACHINES } from './data/machines';
+import { applyTheme, themeById } from './data/themes';
 import { useAudioSetup } from './audio/useAudio';
 import { DevPreview, isDevPreviewEnabled } from './ui/DevPreview';
 import { BET_LEVELS } from './engine/config';
 
-export type Screen = 'slots' | 'lobby' | 'stats' | 'paytable' | 'missions' | 'achievements';
+export type Screen =
+  | 'slots'
+  | 'lobby'
+  | 'stats'
+  | 'paytable'
+  | 'missions'
+  | 'achievements'
+  | 'roulette'
+  | 'blackjack';
 
 export default function App() {
   const state = usePlayer();
@@ -26,7 +41,20 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
 
+  // Las misiones del dia se reparten al entrar y al cruzar la medianoche.
+  useEffect(() => {
+    ensureDailyMissions();
+    const id = setInterval(() => ensureDailyMissions(), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  // El tema pinta las variables CSS de toda la aplicacion.
+  useEffect(() => {
+    applyTheme(themeById(state.themeId));
+  }, [state.themeId]);
+
   const machine = MACHINES[state.machine];
+  const theme = themeById(state.themeId);
 
   if (!state.seenDisclaimer) {
     return (
@@ -40,33 +68,51 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col">
-      <CasinoBackdrop primary={machine.palette.primary} secondary={machine.palette.secondary} />
+      <CasinoBackdrop primary={theme.primary} secondary={theme.secondary} />
       <SymbolDefs />
+      <TrophyToasts />
 
       <TopBar
         state={state}
         onNavigate={setScreen}
         jackpot={state.jackpot}
         refillNow={now}
-        onRefill={claimRefill}
+        onRefill={() => {
+          if (claimRefill()) recordEvent({ kind: 'refill' });
+        }}
       />
 
       <main className="flex flex-1 flex-col overflow-y-auto">
         {screen === 'slots' && <SlotScreen game={game} />}
-        {screen !== 'slots' && (
+        {screen === 'lobby' && <LobbyScreen onNavigate={setScreen} />}
+        {screen === 'stats' && <StatsScreen onBack={() => setScreen('slots')} />}
+        {screen === 'paytable' && <PaytableScreen onBack={() => setScreen('slots')} />}
+        {(screen === 'missions' || screen === 'achievements') && (
+          <MissionsScreen onBack={() => setScreen('slots')} />
+        )}
+        {(screen === 'roulette' || screen === 'blackjack') && (
           <div className="grid flex-1 place-items-center">
             <button
               type="button"
-              onClick={() => setScreen('slots')}
+              onClick={() => setScreen('lobby')}
               className="font-deco text-xl uppercase tracking-widest text-neon-cyan"
             >
-              {screen} — en construccion. Toca para volver.
+              {screen} — proximamente
             </button>
           </div>
         )}
       </main>
 
       {isDevPreviewEnabled() && <DevPreview bet={BET_LEVELS[state.betIndex] ?? 100} />}
+      {/* La maquina activa tiñe el fondo cuando se juega a los rodillos */}
+      {screen === 'slots' && machine.id === 'egypt' && (
+        <div
+          className="pointer-events-none fixed inset-0 -z-10"
+          style={{
+            background: `radial-gradient(circle at 50% 100%, ${machine.palette.primary}18, transparent 60%)`,
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -25,6 +25,7 @@ export const es = {
   'nav.paytable': 'Pagos',
   'nav.missions': 'Misiones',
   'nav.achievements': 'Logros',
+  'nav.themes': 'Temas de color',
   'nav.back': 'Volver',
   'nav.close': 'Cerrar',
 
@@ -120,6 +121,8 @@ export const es = {
     'El SCATTER paga en cualquier posicion sobre la apuesta total. Con 3 o mas empiezan las tiradas gratis.',
   'paytable.stickyNote': 'En las tiradas gratis los WILD se quedan pegados 2 tiradas.',
   'paytable.linesTitle': 'LAS 20 LINEAS',
+  'paytable.bonusNote':
+    'El bonus de cofres se activa con el simbolo de bonus en la fila central de los rodillos 1, 3 y 5.',
 
   // --- Estadisticas ---
   'stats.title': 'ESTADISTICAS',
@@ -145,9 +148,14 @@ export const es = {
   'stats.resetConfirm': 'Se borrara todo: creditos, nivel y logros. Esto no se puede deshacer.',
   'stats.resetYes': 'Si, borrar todo',
   'stats.hitFreq': 'Tiradas que pagan algo',
+  'stats.freeFreq': 'Una tanda gratis cada',
+  'stats.bonusFreq': 'Un bonus cada',
+  'stats.spinsUnit': 'tiradas',
   'stats.negative': 'Vas perdiendo en esta sesion',
   'stats.positive': 'Vas ganando en esta sesion',
   'stats.even': 'Estas en tablas',
+  'stats.jackpotNote':
+    'El jackpot progresivo es un extra que va por libre: no sale de lo apostado ni entra en el RTP. Crece con la sesion y puede saltar en cualquier tirada, con mas probabilidad cuanto mayor sea la apuesta.',
 
   // --- Progresion ---
   'level.up': 'NIVEL {level}',
@@ -221,6 +229,7 @@ export const es = {
   'common.total': 'Total',
   'common.locked': 'Bloqueado',
   'common.new': 'NUEVO',
+  'common.levelShort': 'Nv. {n}',
   'common.play': 'Jugar',
   'common.credits': 'creditos',
   'common.minutes': '{n} min',

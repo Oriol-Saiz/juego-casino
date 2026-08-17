@@ -62,6 +62,40 @@ if (want.has('celebrations')) {
 
 // Gira hasta conseguir un premio y captura las lineas ganadoras
 // Pantallas de bonus (previsualizador de desarrollo)
+// Pantallas de progresion
+if (want.has('screens')) {
+  // Estadisticas: se juegan unas cuantas tiradas antes para que haya datos
+  const spin = page.locator('button', { hasText: /^(GIRAR|SPIN)$/ });
+  for (let i = 0; i < 6; i++) {
+    await spin.first().click({ force: true }).catch(() => {});
+    await page.waitForTimeout(1600);
+  }
+  await page.locator('header button', { hasText: /%/ }).first().click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${OUT}/30-stats.png`, fullPage: true });
+  await page.locator('button', { hasText: /^(Volver|Back)$/ }).first().click();
+  await page.waitForTimeout(400);
+
+  await page.locator('header button', { hasText: '◎' }).first().click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/31-missions.png` });
+  await page.locator('button', { hasText: /^(LOGROS|ACHIEVEMENTS)$/i }).first().click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/32-achievements.png`, fullPage: true });
+  await page.locator('button', { hasText: /^(Volver|Back)$/ }).first().click();
+  await page.waitForTimeout(400);
+
+  await page.locator('header button', { hasText: '☰' }).first().click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/33-paytable.png`, fullPage: true });
+  await page.locator('button', { hasText: /^(Volver|Back)$/ }).first().click();
+  await page.waitForTimeout(400);
+
+  await page.locator('header button', { hasText: '⌂' }).first().click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/34-lobby.png`, fullPage: true });
+}
+
 if (want.has('bonus')) {
   await page.goto('http://localhost:5173/?dev=1', { waitUntil: 'networkidle' });
   await page.waitForTimeout(900);

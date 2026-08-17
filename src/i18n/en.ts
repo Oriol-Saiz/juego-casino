@@ -26,6 +26,7 @@ export const en: Record<TranslationKey, string> = {
   'nav.paytable': 'Paytable',
   'nav.missions': 'Missions',
   'nav.achievements': 'Achievements',
+  'nav.themes': 'Colour themes',
   'nav.back': 'Back',
   'nav.close': 'Close',
 
@@ -113,6 +114,8 @@ export const en: Record<TranslationKey, string> = {
     'SCATTER pays anywhere on the board, on the total bet. Three or more start the free spins.',
   'paytable.stickyNote': 'During free spins WILDs stay stuck for 2 spins.',
   'paytable.linesTitle': 'THE 20 LINES',
+  'paytable.bonusNote':
+    'The chest bonus triggers with the bonus symbol on the middle row of reels 1, 3 and 5.',
 
   'stats.title': 'STATS',
   'stats.session': 'This session',
@@ -137,9 +140,14 @@ export const en: Record<TranslationKey, string> = {
   'stats.resetConfirm': 'Everything goes: credits, level and achievements. This cannot be undone.',
   'stats.resetYes': 'Yes, erase everything',
   'stats.hitFreq': 'Spins that pay something',
+  'stats.freeFreq': 'A free round every',
+  'stats.bonusFreq': 'A bonus every',
+  'stats.spinsUnit': 'spins',
   'stats.negative': 'You are down this session',
   'stats.positive': 'You are up this session',
   'stats.even': 'You are level',
+  'stats.jackpotNote':
+    'The progressive jackpot is an extra that runs on its own: it does not come out of what you wager and is not part of the RTP. It grows with the session and can drop on any spin, more likely the bigger the bet.',
 
   'level.up': 'LEVEL {level}',
   'level.reward': 'Unlocked: {reward}',
@@ -207,6 +215,7 @@ export const en: Record<TranslationKey, string> = {
   'common.total': 'Total',
   'common.locked': 'Locked',
   'common.new': 'NEW',
+  'common.levelShort': 'Lv. {n}',
   'common.play': 'Play',
   'common.credits': 'credits',
   'common.minutes': '{n} min',
