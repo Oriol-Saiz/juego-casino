@@ -62,6 +62,50 @@ if (want.has('celebrations')) {
 
 // Gira hasta conseguir un premio y captura las lineas ganadoras
 // Pantallas de bonus (previsualizador de desarrollo)
+// Mesas secundarias (hacen falta niveles 3 y 5: se siembra una partida avanzada)
+if (want.has('tables')) {
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('neon-fortune-save') ?? '{}');
+    localStorage.setItem(
+      'neon-fortune-save',
+      JSON.stringify({ ...save, version: 1, level: 12, credits: 50000, seenDisclaimer: true }),
+    );
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+
+  await page.locator('header button', { hasText: '⌂' }).first().click();
+  await page.waitForTimeout(400);
+  await page.locator('button', { hasText: /ROULETTE|RULETA/i }).first().click();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${OUT}/40-roulette.png`, fullPage: true });
+
+  // Poner fichas y girar
+  await page.locator('button', { hasText: /^(Rojo|Red)$/ }).first().click();
+  await page.evaluate(() => {
+    const cells = [...document.querySelectorAll('button')].filter((b) => b.textContent === '17');
+    cells[0]?.click();
+  });
+  await page.waitForTimeout(300);
+  await page.locator('button', { hasText: /^(Girar|Spin)$/ }).first().click();
+  await page.waitForTimeout(5200);
+  await page.screenshot({ path: `${OUT}/41-roulette-result.png`, fullPage: true });
+
+  await page.locator('button', { hasText: /^(Volver|Back)$/ }).first().click();
+  await page.waitForTimeout(400);
+  await page.locator('button', { hasText: /BLACKJACK/i }).first().click();
+  await page.waitForTimeout(600);
+  await page.locator('button', { hasText: /^(Repartir|Deal)$/ }).first().click();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${OUT}/42-blackjack.png`, fullPage: true });
+  const standBtn = page.locator('button', { hasText: /^(Quedarse|Stand)$/ });
+  if (await standBtn.count()) {
+    await standBtn.first().click();
+    await page.waitForTimeout(900);
+  }
+  await page.screenshot({ path: `${OUT}/43-blackjack-result.png`, fullPage: true });
+}
+
 // Pantallas de progresion
 if (want.has('screens')) {
   // Estadisticas: se juegan unas cuantas tiradas antes para que haya datos

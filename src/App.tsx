@@ -8,6 +8,8 @@ import { StatsScreen } from './ui/screens/StatsScreen';
 import { MissionsScreen } from './ui/screens/MissionsScreen';
 import { PaytableScreen } from './ui/screens/PaytableScreen';
 import { LobbyScreen } from './ui/screens/LobbyScreen';
+import { RouletteScreen } from './ui/screens/RouletteScreen';
+import { BlackjackScreen } from './ui/screens/BlackjackScreen';
 import { SymbolDefs } from './ui/components/SymbolArt';
 import { CasinoBackdrop } from './ui/components/Marquee';
 import { TopBar } from './ui/components/TopBar';
@@ -90,17 +92,8 @@ export default function App() {
         {(screen === 'missions' || screen === 'achievements') && (
           <MissionsScreen onBack={() => setScreen('slots')} />
         )}
-        {(screen === 'roulette' || screen === 'blackjack') && (
-          <div className="grid flex-1 place-items-center">
-            <button
-              type="button"
-              onClick={() => setScreen('lobby')}
-              className="font-deco text-xl uppercase tracking-widest text-neon-cyan"
-            >
-              {screen} — proximamente
-            </button>
-          </div>
-        )}
+        {screen === 'roulette' && <RouletteScreen onBack={() => setScreen('lobby')} />}
+        {screen === 'blackjack' && <BlackjackScreen onBack={() => setScreen('lobby')} />}
       </main>
 
       {isDevPreviewEnabled() && <DevPreview bet={BET_LEVELS[state.betIndex] ?? 100} />}
