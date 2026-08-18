@@ -5,7 +5,7 @@ import { useT } from '@/i18n/useT';
 import { LOCALES, LOCALE_LABELS } from '@/i18n';
 import { player, refillWaitMs, xpProgress, type PlayerState } from '@/state/playerStore';
 import { formatClock } from '@/i18n';
-import { RTP_TARGET } from '@/engine/config';
+import { BET_LEVELS, REFILL_AMOUNT, RTP_TARGET } from '@/engine/config';
 
 /**
  * LA BARRA SUPERIOR
@@ -32,7 +32,7 @@ export const TopBar = memo(function TopBar({
   const t = useT();
   const xp = xpProgress(state);
   const wait = refillWaitMs(state, refillNow);
-  const needsRefill = state.credits < 20;
+  const needsRefill = state.credits < BET_LEVELS[0];
 
   return (
     <header className="relative z-20 flex flex-wrap items-center gap-2 px-2 pt-2 sm:gap-3 sm:px-4">
@@ -90,7 +90,7 @@ export const TopBar = memo(function TopBar({
           onClick={onRefill}
         >
           {wait === 0
-            ? t('ui.refill', { amount: t.n(1000) })
+            ? t('ui.refill', { amount: t.n(REFILL_AMOUNT) })
             : t('ui.refillWait', { time: formatClock(wait) })}
         </NeonButton>
       )}
@@ -106,14 +106,26 @@ export const TopBar = memo(function TopBar({
         <NeonButton size="sm" onClick={() => onNavigate('stats')} title={t('nav.stats')}>
           {t.pct(RTP_TARGET, 0)}
         </NeonButton>
+        {/* Dos botones distintos: la musica y los efectos se silencian aparte.
+            Antes habia uno solo y solo apagaba los efectos: la musica seguia
+            sonando por mucho que lo pulsaras. */}
+        <NeonButton
+          size="sm"
+          active={state.music}
+          tone={state.music ? 'violet' : 'ghost'}
+          onClick={() => player.toggle('music')}
+          title={state.music ? t('ui.musicOff') : t('ui.musicOn')}
+        >
+          <span className={state.music ? '' : 'opacity-50 line-through'}>♫</span>
+        </NeonButton>
         <NeonButton
           size="sm"
           active={state.sound}
           tone={state.sound ? 'cyan' : 'ghost'}
           onClick={() => player.toggle('sound')}
-          title={t('ui.sound')}
+          title={state.sound ? t('ui.soundOff') : t('ui.soundOn')}
         >
-          {state.sound ? '♪' : '✕'}
+          <span className={state.sound ? '' : 'opacity-50 line-through'}>♪</span>
         </NeonButton>
         <NeonButton
           size="sm"

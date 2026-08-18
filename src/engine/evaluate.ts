@@ -73,6 +73,8 @@ function evaluateLine(
     if (coins <= 0) continue;
 
     const win = payoutCredits(coins, betPerLine, scalar);
+    // Un premio que se redondea a 0 credito no es un premio: no se enseña.
+    if (win <= 0) continue;
     if (best && win <= best.win) continue;
 
     const positions: Position[] = [];

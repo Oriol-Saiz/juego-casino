@@ -6,9 +6,7 @@ import {
   REFILL_AMOUNT,
   REFILL_COOLDOWN_MS,
   STARTING_CREDITS,
-  UNLOCK_LEVEL_BLACKJACK,
-  UNLOCK_LEVEL_EGYPT,
-  UNLOCK_LEVEL_ROULETTE,
+  unlockCost,
   XP_PER_SPIN,
   XP_PER_WIN_RATIO,
   XP_WIN_CAP,
@@ -27,7 +25,10 @@ import {
  */
 
 const SAVE_KEY = 'neon-fortune-save';
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
+
+/** Mesas secundarias, para las estadisticas. */
+export type TableId = 'roulette' | 'blackjack' | 'russian';
 
 export interface LifetimeStats {
   spins: number;
@@ -42,6 +43,7 @@ export interface LifetimeStats {
   jackpots: number;
   rouletteSpins: number;
   blackjackHands: number;
+  russianRounds: number;
 }
 
 export interface SessionStats {
@@ -83,8 +85,13 @@ export interface PlayerState {
   /** Misiones del dia y la fecha a la que corresponden. */
   missions: MissionProgress[];
   missionsDay: string;
-  /** Temas de color desbloqueados. */
-  unlockedThemes: string[];
+  /**
+   * Todo lo comprado con fichas: mesas ('roulette'), maquinas ('egypt') y temas
+   * ('theme:gold'). Una sola lista, porque todo se paga igual.
+   */
+  unlocked: string[];
+  /** Codigos secretos ya canjeados, para que los de un solo uso no se repitan. */
+  redeemedCodes: string[];
 
   stats: LifetimeStats;
   /** No se guarda: la sesion empieza de cero cada vez que abres el juego. */
@@ -114,7 +121,8 @@ function freshState(): PlayerState {
     achievements: {},
     missions: [],
     missionsDay: '',
-    unlockedThemes: ['neon'],
+    unlocked: [],
+    redeemedCodes: [],
     stats: {
       spins: 0,
       wagered: 0,
@@ -128,6 +136,7 @@ function freshState(): PlayerState {
       jackpots: 0,
       rouletteSpins: 0,
       blackjackHands: 0,
+      russianRounds: 0,
     },
     session: freshSession(),
   };
@@ -147,7 +156,8 @@ function load(): PlayerState {
       // deje una partida guardada con huecos.
       stats: { ...base.stats, ...(saved.stats ?? {}) },
       achievements: saved.achievements ?? {},
-      unlockedThemes: saved.unlockedThemes ?? base.unlockedThemes,
+      unlocked: saved.unlocked ?? base.unlocked,
+      redeemedCodes: saved.redeemedCodes ?? base.redeemedCodes,
       session: freshSession(),
       version: SAVE_VERSION,
     };
@@ -291,8 +301,8 @@ export const player = {
     });
   },
 
-  /** Apuesta en una mesa secundaria (ruleta, blackjack). */
-  recordTableRound(wagered: number, won: number, table: 'roulette' | 'blackjack'): void {
+  /** Apuesta en una mesa secundaria (ruleta, blackjack, ruleta rusa). */
+  recordTableRound(wagered: number, won: number, table: TableId): void {
     const s = playerStore.get();
     playerStore.set({
       stats: {
@@ -302,6 +312,7 @@ export const player = {
         biggestWin: Math.max(s.stats.biggestWin, won),
         rouletteSpins: s.stats.rouletteSpins + (table === 'roulette' ? 1 : 0),
         blackjackHands: s.stats.blackjackHands + (table === 'blackjack' ? 1 : 0),
+        russianRounds: s.stats.russianRounds + (table === 'russian' ? 1 : 0),
       },
       session: {
         ...s.session,
@@ -319,10 +330,30 @@ export const player = {
     return true;
   },
 
-  unlockTheme(id: string): void {
+  /**
+   * Compra un desbloqueo con fichas. Devuelve false si no llega el saldo, para
+   * que la interfaz pueda avisar sin dejar el credito en negativo.
+   */
+  purchase(id: string): boolean {
     const s = playerStore.get();
-    if (s.unlockedThemes.includes(id)) return;
-    playerStore.set({ unlockedThemes: [...s.unlockedThemes, id] });
+    if (s.unlocked.includes(id)) return true;
+    const cost = unlockCost(id);
+    if (s.credits < cost) return false;
+    playerStore.set({ credits: s.credits - cost, unlocked: [...s.unlocked, id] });
+    return true;
+  },
+
+  /** Abre algo sin cobrarlo (codigos secretos, regalos). */
+  grantUnlock(id: string): void {
+    const s = playerStore.get();
+    if (s.unlocked.includes(id)) return;
+    playerStore.set({ unlocked: [...s.unlocked, id] });
+  },
+
+  markCodeRedeemed(code: string): void {
+    const s = playerStore.get();
+    if (s.redeemedCodes.includes(code)) return;
+    playerStore.set({ redeemedCodes: [...s.redeemedCodes, code] });
   },
 
   setTheme(themeId: string): void {
@@ -369,13 +400,12 @@ export const xpProgress = (state: PlayerState): { current: number; needed: numbe
   return { current: state.xp, needed, ratio: Math.min(1, state.xp / needed) };
 };
 
-export function isUnlocked(state: PlayerState, what: 'egypt' | 'roulette' | 'blackjack'): boolean {
-  const levels = {
-    egypt: UNLOCK_LEVEL_EGYPT,
-    roulette: UNLOCK_LEVEL_ROULETTE,
-    blackjack: UNLOCK_LEVEL_BLACKJACK,
-  };
-  return state.level >= levels[what];
+/**
+ * Todo lo que cuesta 0 esta abierto desde el principio; lo demas hay que
+ * comprarlo con fichas. El nivel ya no pinta nada aqui.
+ */
+export function isUnlocked(state: PlayerState, id: string): boolean {
+  return unlockCost(id) === 0 || state.unlocked.includes(id);
 }
 
 /** Balance neto de la sesion. Puede ser negativo, y se muestra igual. */

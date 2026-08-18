@@ -1,11 +1,11 @@
 import type { Locale } from '@/i18n';
-import type { LifetimeStats } from '@/state/playerStore';
+import type { LifetimeStats, TableId } from '@/state/playerStore';
 import type { SpinResult } from '@/engine/types';
 import type { WinTier } from '@/engine/config';
 
 /**
  * ---------------------------------------------------------------------------
- *  LOS 25 LOGROS
+ *  LOS LOGROS
  * ---------------------------------------------------------------------------
  *  Los textos van aqui en los dos idiomas en vez de en i18n: son contenido, no
  *  interfaz, y tenerlos junto a su condicion hace que anadir un logro sea tocar
@@ -34,7 +34,7 @@ export type ProgressEvent =
   | { kind: 'jackpot'; amount: number }
   | { kind: 'refill' }
   | { kind: 'levelUp'; level: number }
-  | { kind: 'table'; table: 'roulette' | 'blackjack'; wagered: number; won: number; detail?: string };
+  | { kind: 'table'; table: TableId; wagered: number; won: number; detail?: string };
 
 export interface AchievementContext {
   stats: LifetimeStats;
@@ -252,6 +252,30 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     tier: 'silver',
     check: ({ stats }) =>
       stats.spins >= 1 && stats.rouletteSpins >= 1 && stats.blackjackHands >= 1,
+  },
+  {
+    id: 'russian-first',
+    name: { es: 'Pulso firme', en: 'Steady hand' },
+    desc: {
+      es: 'Retirate con premio en la ruleta rusa',
+      en: 'Cash out with a prize in the russian roulette',
+    },
+    tier: 'silver',
+    check: ({ event }) =>
+      event.kind === 'table' && event.table === 'russian' && event.won > 0,
+  },
+  {
+    id: 'russian-empty',
+    name: { es: 'Tambor vacio', en: 'Empty cylinder' },
+    desc: {
+      es: 'Vacia todas las camaras seguras de una ronda',
+      en: 'Empty every safe chamber in one round',
+    },
+    tier: 'gold',
+    check: ({ event }) =>
+      event.kind === 'table' &&
+      event.table === 'russian' &&
+      event.won >= event.wagered * 5,
   },
 ];
 

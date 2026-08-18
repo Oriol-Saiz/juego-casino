@@ -12,9 +12,9 @@ import { rewardsForLevel, THEMES, themeById, creditRewardForLevel } from '@/data
 import { xpForLevel } from '../config';
 import { LOCALES } from '@/i18n';
 
-describe('los 25 logros', () => {
-  it('hay exactamente 25', () => {
-    expect(ACHIEVEMENTS).toHaveLength(25);
+describe('los logros', () => {
+  it('hay 27, y todos con nombre en los dos idiomas', () => {
+    expect(ACHIEVEMENTS).toHaveLength(27);
   });
 
   it('ningun id esta repetido', () => {
@@ -44,6 +44,7 @@ describe('los 25 logros', () => {
       jackpots: 0,
       rouletteSpins: 0,
       blackjackHands: 0,
+      russianRounds: 0,
     };
     const context = {
       stats: freshStats,
@@ -70,6 +71,7 @@ describe('los 25 logros', () => {
       jackpots: 0,
       rouletteSpins: 0,
       blackjackHands: 0,
+      russianRounds: 0,
     });
     const ctx = (spins: number) => ({
       stats: stats(spins),
@@ -152,25 +154,24 @@ describe('la progresion de nivel', () => {
     }
   });
 
-  it('los temas se desbloquean en niveles distintos y crecientes', () => {
-    const levels = THEMES.map((t) => t.unlockLevel);
-    expect(levels).toEqual([...levels].sort((a, b) => a - b));
-    expect(THEMES[0]!.unlockLevel).toBe(1);
+  it('los temas cuestan cada vez mas fichas y el primero es gratis', () => {
+    const costs = THEMES.map((t) => t.cost);
+    expect(costs).toEqual([...costs].sort((a, b) => a - b));
+    expect(THEMES[0]!.cost).toBe(0);
   });
 
   it('un tema desconocido cae en el tema por defecto', () => {
     expect(themeById('no-existe').id).toBe('neon');
   });
 
-  it('cada 5 niveles hay creditos de regalo', () => {
+  it('cada 5 niveles hay fichas de regalo', () => {
     expect(creditRewardForLevel(5)).toBeGreaterThan(0);
     expect(creditRewardForLevel(10)).toBeGreaterThan(creditRewardForLevel(5));
     expect(creditRewardForLevel(7)).toBe(0);
   });
 
-  it('los niveles clave desbloquean lo que promete el juego', () => {
-    expect(rewardsForLevel(3).some((r) => r.kind === 'table')).toBe(true);
-    expect(rewardsForLevel(5).some((r) => r.kind === 'table')).toBe(true);
-    expect(rewardsForLevel(10).some((r) => r.kind === 'machine')).toBe(true);
+  it('subir de nivel solo da fichas: lo demas se compra en el salon', () => {
+    expect(rewardsForLevel(5).every((r) => r.kind === 'credits')).toBe(true);
+    expect(rewardsForLevel(7)).toHaveLength(0);
   });
 });

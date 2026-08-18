@@ -21,7 +21,7 @@ npm run dev       # abre http://localhost:5173
 | `npm run dev` | Servidor de desarrollo con recarga en caliente |
 | `npm run build` | Comprueba los tipos y genera la web en `dist/` |
 | `npm run preview` | Sirve lo que hay en `dist/` |
-| `npm test` | Los 173 tests del motor |
+| `npm test` | Los 195 tests del motor |
 | `npm run rtp` | Simulación de millones de tiradas para medir el RTP real |
 | `npm run shot` | Capturas del juego con Playwright (con `npm run dev` en marcha) |
 
@@ -41,12 +41,24 @@ encontrar 3 iguales. Salta con el símbolo de bonus en la fila central de los ro
 **Jackpot progresivo** — crece con cada tirada de la sesión y puede saltar en cualquier
 momento, con más probabilidad cuanto mayor sea la apuesta.
 
-**TUMBA DORADA** — segunda máquina con temática egipcia y wilds pegajosos, al nivel 10.
+**TUMBA DORADA** — segunda máquina con temática egipcia y wilds pegajosos.
 
-**Ruleta europea** (nivel 3) y **blackjack** (nivel 5) como mesas secundarias.
+**Ruleta europea** y **blackjack** como mesas secundarias.
 
-**Progresión** — nivel con XP por tirada, 3 misiones diarias, 25 logros con trofeo
-deslizante, 7 temas de color desbloqueables y panel de estadísticas.
+**RULETA RUSA** — el modo final. Un tambor de neón de 6 cámaras: apuestas, y cada cámara
+vacía sube el multiplicador. Puedes retirarte cuando quieras o seguir tentando a la suerte.
+Lo único que se funde son fichas.
+
+**Todo se compra con fichas** — nada se desbloquea "esperando a subir de nivel". Las mesas,
+la segunda máquina y los temas de color tienen un precio a la vista y decides tú en qué te
+gastas lo que ganas. Subir de nivel da fichas, que es justo lo que hace falta.
+
+**Códigos secretos** — en el salón hay una caja para canjear códigos que regalan fichas o
+abren cosas, para poder probar el juego sin echarle tres horas. `TESTER` se puede canjear
+tantas veces como quieras.
+
+**Progresión** — nivel con XP por tirada, 3 misiones diarias, 27 logros con trofeo
+deslizante, 7 temas de color y panel de estadísticas.
 
 ## Cómo está organizado
 
@@ -68,8 +80,8 @@ la misma tirada.
 ## Honestidad matemática
 
 El RTP (*return to player*: el porcentaje que la máquina devuelve a largo plazo) se define en
-un único sitio, `RTP_TARGET` en `src/engine/config.ts`, y se aplica a cada máquina con un
-factor de calibración medido por simulación.
+un único sitio, `RTP_TARGET` en `src/engine/config.ts` (ahora mismo el **97%**), y se aplica
+a cada máquina con un factor de calibración medido por simulación.
 
 - **Está medido, no prometido.** `npm run rtp` juega millones de tiradas contra el mismo
   motor que usa el jugador y comprueba que el retorno coincide con lo que anuncia la pantalla.
@@ -79,6 +91,12 @@ factor de calibración medido por simulación.
 - **El balance neto de la sesión se ve siempre**, en grande y en rojo si es negativo.
 - **La ruleta europea devuelve el 97,3% en TODAS sus apuestas**, y un test lo demuestra
   para cada tipo. Ese 2,7% que falta es el cero, la única casilla verde de las 37.
+- **La ruleta rusa devuelve el 97% con cualquier estrategia.** Los multiplicadores son el
+  inverso exacto de la probabilidad menos la ventaja de la casa, así que retirarse al primer
+  giro o apurar hasta el último da lo mismo a largo plazo: cambia el riesgo, no la ventaja.
+  Un test lo comprueba cámara a cámara para los tres niveles de riesgo.
+- **Las cifras de la pantalla de estadísticas están medidas**, no escritas a ojo: viven en
+  `MEASURED` (config.ts) y un test vuelve a simular para comprobar que siguen siendo ciertas.
 
 En un casino real las probabilidades siempre favorecen a la casa: eso es exactamente lo que
 significa un RTP por debajo del 100%.

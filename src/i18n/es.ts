@@ -26,6 +26,8 @@ export const es = {
   'nav.missions': 'Misiones',
   'nav.achievements': 'Logros',
   'nav.themes': 'Temas de color',
+  'nav.russian': 'Ruleta rusa',
+  'nav.codes': 'Codigos',
   'nav.back': 'Volver',
   'nav.close': 'Cerrar',
 
@@ -34,7 +36,7 @@ export const es = {
   'machine.neon.tagline': '5 rodillos, 20 lineas, wild expansivo',
   'machine.egypt.name': 'TUMBA DORADA',
   'machine.egypt.tagline': 'Wilds pegajosos en las tiradas gratis',
-  'machine.locked': 'Se desbloquea al nivel {level}',
+  'machine.locked': 'Se abre por {cost} fichas',
 
   // --- Controles ---
   'ui.credits': 'Creditos',
@@ -55,6 +57,10 @@ export const es = {
   'ui.jackpot': 'Jackpot',
   'ui.sound': 'Sonido',
   'ui.music': 'Musica',
+  'ui.musicOn': 'Encender la musica',
+  'ui.musicOff': 'Silenciar la musica',
+  'ui.soundOn': 'Encender los efectos',
+  'ui.soundOff': 'Silenciar los efectos',
   'ui.language': 'Idioma',
   'ui.lines': '20 lineas',
   'ui.rtp': 'RTP',
@@ -139,6 +145,7 @@ export const es = {
   'stats.freeRounds': 'Tandas de tiradas gratis',
   'stats.bonusRounds': 'Bonus de cofres',
   'stats.jackpots': 'Jackpots',
+  'stats.russianRounds': 'Rondas de ruleta rusa',
   'stats.honesty': 'Honestidad matematica',
   'stats.rtpExplain':
     'Esta maquina devuelve un {rtp} de lo apostado a largo plazo. El {edge} restante es la ventaja de la casa: es lo que hace que a la larga la maquina siempre gane. El numero no es una promesa de diseno, esta medido simulando millones de tiradas contra este mismo motor.',
@@ -222,6 +229,55 @@ export const es = {
   'blackjack.rules': 'La banca pide hasta 17. El blackjack paga 3:2.',
   'blackjack.newHand': 'Otra mano',
 
+  // --- Tienda de desbloqueos ---
+  'shop.title': 'Todo se compra con fichas',
+  'shop.subtitle': 'Nada se desbloquea por nivel: eliges tu en que te gastas lo que ganas.',
+  'shop.buy': 'Abrir por {cost}',
+  'shop.owned': 'Tuyo',
+  'shop.notEnough': 'Te faltan {missing} fichas',
+  'shop.bought': 'Desbloqueado: {what}',
+
+  // --- Codigos secretos ---
+  'codes.title': 'Codigos secretos',
+  'codes.subtitle': 'Para probar el juego sin esperar. Siguen siendo fichas de mentira.',
+  'codes.placeholder': 'Escribe un codigo',
+  'codes.redeem': 'Canjear',
+  'codes.show': 'Ver la lista',
+  'codes.hide': 'Ocultar la lista',
+  'codes.okCredits': '+{amount} fichas',
+  'codes.okUnlock': 'Desbloqueado',
+  'codes.unknown': 'Ese codigo no existe',
+  'codes.used': 'Ese codigo ya lo has canjeado',
+  'codes.empty': 'Escribe algo primero',
+  'codes.repeatable': 'repetible',
+  'codes.usedTag': 'usado',
+
+  // --- Ruleta rusa ---
+  'russian.title': 'RULETA RUSA',
+  'russian.tagline': 'El modo final: aguanta o retirate',
+  'russian.intro':
+    'Un tambor de neon con 6 camaras. Algunas llevan una descarga que funde las fichas apostadas. Cada giro que sale vacio sube el multiplicador. Puedes retirarte cuando quieras.',
+  'russian.stake': 'Apuesta',
+  'russian.risk': 'Camaras cargadas',
+  'russian.risk.calm': 'Templado',
+  'russian.risk.tense': 'Tenso',
+  'russian.risk.insane': 'Locura',
+  'russian.loadedCount': '{n} de 6',
+  'russian.start': 'CARGAR EL TAMBOR',
+  'russian.pull': 'GIRAR',
+  'russian.cashOut': 'RETIRARME CON {amount}',
+  'russian.multiplier': 'Multiplicador',
+  'russian.nextRisk': 'Riesgo del siguiente giro',
+  'russian.survived': 'Camara vacia',
+  'russian.busted': 'DESCARGA',
+  'russian.bustedText': 'Se han fundido las {amount} fichas apostadas',
+  'russian.cashed': 'TE LLEVAS {amount}',
+  'russian.maxed': 'Tambor vacio del todo: cobras el maximo',
+  'russian.again': 'Otra ronda',
+  'russian.chambersLeft': 'Camaras sin gastar',
+  'russian.fairness':
+    'Los multiplicadores son el inverso exacto de la probabilidad menos la ventaja de la casa. Da igual si te retiras al primer giro o apuras hasta el ultimo: el retorno a largo plazo es {rtp} en todos los casos. Lo que cambia es el riesgo, no la ventaja.',
+
   // --- Generales ---
   'common.yes': 'Si',
   'common.no': 'No',
@@ -230,6 +286,7 @@ export const es = {
   'common.locked': 'Bloqueado',
   'common.new': 'NUEVO',
   'common.levelShort': 'Nv. {n}',
+  'common.chips': 'fichas',
   'common.play': 'Jugar',
   'common.credits': 'creditos',
   'common.minutes': '{n} min',

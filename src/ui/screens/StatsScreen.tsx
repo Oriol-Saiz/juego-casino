@@ -8,7 +8,7 @@ import {
   usePlayer,
   xpProgress,
 } from '@/state/playerStore';
-import { RTP_TARGET } from '@/engine/config';
+import { MEASURED, RTP_TARGET } from '@/engine/config';
 import { MACHINES } from '@/data/machines';
 
 /**
@@ -96,10 +96,10 @@ export function StatsScreen({ onBack }: { onBack: () => void }) {
           {[
             { label: t('ui.rtp'), value: t.pct(RTP_TARGET, 1), color: '#22e8ff' },
             { label: t('disclaimer.houseEdge'), value: t.pct(edge, 1), color: '#ff2ea6' },
-            { label: t('stats.hitFreq'), value: '~52%', color: '#b6ff3a' },
+            { label: t('stats.hitFreq'), value: `~${t.pct(MEASURED.hitFrequency, 0)}`, color: '#b6ff3a' },
             {
               label: t('stats.freeFreq'),
-              value: `~90 ${t('stats.spinsUnit')}`,
+              value: `~${MEASURED.freeSpinsEvery} ${t('stats.spinsUnit')}`,
               color: '#ffc73a',
             },
           ].map((box) => (
@@ -188,6 +188,7 @@ export function StatsScreen({ onBack }: { onBack: () => void }) {
           </div>
           <StatRow label={t('nav.roulette')} value={t.n(state.stats.rouletteSpins)} />
           <StatRow label={t('nav.blackjack')} value={t.n(state.stats.blackjackHands)} />
+          <StatRow label={t('nav.russian')} value={t.n(state.stats.russianRounds)} />
           <StatRow
             label={t('ui.jackpot')}
             value={t.n(state.jackpot)}

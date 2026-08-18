@@ -155,8 +155,18 @@ describe('el SCATTER', () => {
     expect(result.scatter!.win).toBe(SCATTER_PAYS[3]! * BET);
   });
 
-  it('con dos scatters no paga nada', () => {
+  it('con dos scatters paga poco pero paga: el "casi" tambien cuenta', () => {
     const b = board('BAR', { '0:0': 'SCATTER', '3:2': 'SCATTER' });
+    const result = run(b);
+    expect(result.scatter).not.toBeNull();
+    expect(result.scatter!.count).toBe(2);
+    expect(result.scatter!.win).toBe(Math.round(SCATTER_PAYS[2]! * BET));
+    // Y sigue sin activar las tiradas gratis, que necesitan tres.
+    expect(result.scatter!.win).toBeLessThan(BET);
+  });
+
+  it('con un solo scatter no hay nada', () => {
+    const b = board('BAR', { '0:0': 'SCATTER' });
     expect(run(b).scatter).toBeNull();
   });
 

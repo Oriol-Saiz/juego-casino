@@ -4,14 +4,16 @@ import type { Locale } from '@/i18n';
  * TEMAS DE COLOR
  *
  * Cada tema reescribe las variables CSS de la raiz, asi que cambia el juego
- * entero (fondos, halos, marcos) sin tocar ni un componente. Se desbloquean
- * subiendo de nivel: es la recompensa que se ve enseguida.
+ * entero (fondos, halos, marcos) sin tocar ni un componente. Se compran con
+ * fichas en el salon: el precio esta a la vista y decides tu en que gastarte
+ * lo que ganas.
  */
 
 export interface ThemeDef {
   id: string;
   name: Record<Locale, string>;
-  unlockLevel: number;
+  /** Fichas que cuesta. 0 = incluido. */
+  cost: number;
   primary: string;
   secondary: string;
   accent: string;
@@ -22,7 +24,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'neon',
     name: { es: 'Neon clasico', en: 'Classic neon' },
-    unlockLevel: 1,
+    cost: 0,
     primary: '#ff2ea6',
     secondary: '#22e8ff',
     accent: '#ffc73a',
@@ -31,7 +33,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'ice',
     name: { es: 'Hielo', en: 'Ice' },
-    unlockLevel: 2,
+    cost: 2000,
     primary: '#22e8ff',
     secondary: '#7c8cff',
     accent: '#e8faff',
@@ -40,7 +42,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'sunset',
     name: { es: 'Atardecer', en: 'Sunset' },
-    unlockLevel: 4,
+    cost: 5000,
     primary: '#ff6b35',
     secondary: '#ff2ea6',
     accent: '#ffd166',
@@ -49,7 +51,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'toxic',
     name: { es: 'Toxico', en: 'Toxic' },
-    unlockLevel: 6,
+    cost: 9000,
     primary: '#b6ff3a',
     secondary: '#22e8ff',
     accent: '#f7e733',
@@ -58,7 +60,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'royal',
     name: { es: 'Purpura real', en: 'Royal purple' },
-    unlockLevel: 8,
+    cost: 15000,
     primary: '#a855f7',
     secondary: '#ff2ea6',
     accent: '#ffc73a',
@@ -67,7 +69,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'gold',
     name: { es: 'Oro macizo', en: 'Solid gold' },
-    unlockLevel: 12,
+    cost: 25000,
     primary: '#ffc73a',
     secondary: '#ff9f1c',
     accent: '#fff3c4',
@@ -76,7 +78,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'mono',
     name: { es: 'Blanco y negro', en: 'Black and white' },
-    unlockLevel: 15,
+    cost: 40000,
     primary: '#e9ecff',
     secondary: '#9aa7c7',
     accent: '#ffffff',
@@ -99,50 +101,28 @@ export function applyTheme(theme: ThemeDef): void {
 /**
  * RECOMPENSAS POR NIVEL
  *
- * Se calculan, no se guardan: el nivel manda y no puede haber desajustes entre
- * lo que dice la pantalla y lo que tienes desbloqueado.
+ * El nivel ya no abre puertas: maquinas, mesas y temas se compran con fichas.
+ * Lo que si da subir de nivel son fichas, que es justo lo que hace falta para
+ * comprarlas. Se calcula, no se guarda: no puede haber desajustes entre lo que
+ * dice la pantalla y lo que recibes.
  */
 export interface LevelReward {
   level: number;
-  kind: 'theme' | 'machine' | 'table' | 'credits';
+  kind: 'credits';
   label: Record<Locale, string>;
 }
 
-export function rewardsForLevel(level: number): LevelReward[] {
-  const rewards: LevelReward[] = [];
+/** Cada 5 niveles, un empujon de fichas que crece con el nivel. */
+export const creditRewardForLevel = (level: number): number => (level % 5 === 0 ? level * 500 : 0);
 
-  for (const theme of THEMES) {
-    if (theme.unlockLevel === level) {
-      rewards.push({ level, kind: 'theme', label: theme.name });
-    }
-  }
-  if (level === 3) {
-    rewards.push({
-      level,
-      kind: 'table',
-      label: { es: 'Ruleta europea', en: 'European roulette' },
-    });
-  }
-  if (level === 5) {
-    rewards.push({ level, kind: 'table', label: { es: 'Blackjack', en: 'Blackjack' } });
-  }
-  if (level === 10) {
-    rewards.push({
-      level,
-      kind: 'machine',
-      label: { es: 'Maquina TUMBA DORADA', en: 'GOLDEN TOMB machine' },
-    });
-  }
-  // Cada 5 niveles, un empujon de creditos.
-  if (level % 5 === 0) {
-    rewards.push({
+export function rewardsForLevel(level: number): LevelReward[] {
+  const credits = creditRewardForLevel(level);
+  if (credits <= 0) return [];
+  return [
+    {
       level,
       kind: 'credits',
-      label: { es: `${level * 500} creditos`, en: `${level * 500} credits` },
-    });
-  }
-
-  return rewards;
+      label: { es: `${credits} fichas`, en: `${credits} chips` },
+    },
+  ];
 }
-
-export const creditRewardForLevel = (level: number): number => (level % 5 === 0 ? level * 500 : 0);

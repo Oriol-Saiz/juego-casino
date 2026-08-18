@@ -128,6 +128,17 @@ export const MISSION_POOL: MissionDef[] = [
     progress: (e) => (e.kind === 'table' && e.table === 'blackjack' ? 1 : 0),
   },
   {
+    id: 'russian-3',
+    name: { es: 'Pulso de acero', en: 'Nerves of steel' },
+    desc: {
+      es: 'Retirate con premio 3 veces en la ruleta rusa',
+      en: 'Walk away with a prize 3 times in the russian roulette',
+    },
+    target: 3,
+    reward: 2200,
+    progress: (e) => (e.kind === 'table' && e.table === 'russian' && e.won > 0 ? 1 : 0),
+  },
+  {
     id: 'scatter-3',
     name: { es: 'Cazador de scatters', en: 'Scatter hunter' },
     desc: { es: 'Consigue 2 scatters o mas 5 veces', en: 'Land 2 or more scatters 5 times' },

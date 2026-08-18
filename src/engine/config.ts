@@ -7,7 +7,8 @@
  *
  *  Como funciona la calibracion del RTP:
  *
- *   1. La tabla de pagos (data/paytable.ts) esta escrita en "fichas base".
+ *   1. La tabla de pagos (data/paytable.ts) esta escrita en "fichas base", una
+ *      unidad interna: solo importa la proporcion entre unos premios y otros.
  *   2. La simulacion (npm run rtp) mide el RTP que produce esa tabla con las
  *      tiras de rodillos reales: es el `measuredRtp` de cada maquina.
  *   3. Todos los pagos se multiplican por RTP_TARGET / measuredRtp, asi que el
@@ -18,8 +19,8 @@
  * ---------------------------------------------------------------------------
  */
 
-/** Retorno al jugador a largo plazo. 0.94 = de cada 100 creditos apostados, 94 vuelven. */
-export const RTP_TARGET = 0.94;
+/** Retorno al jugador a largo plazo. 0.97 = de cada 100 creditos apostados, 97 vuelven. */
+export const RTP_TARGET = 0.97;
 
 /**
  * Factor que se aplica a los pagos de una maquina para llevarla al RTP objetivo.
@@ -38,6 +39,23 @@ export const scalarFor = (measuredRtp: number): number => RTP_TARGET / measuredR
  */
 export const RTP_TOLERANCE = 0.02;
 
+/**
+ * CIFRAS MEDIDAS de la maquina principal, para poder ensenarlas en la pantalla
+ * de estadisticas sin inventarselas. Salen de `npm run rtp` con 3 millones de
+ * tiradas, y un test comprueba que siguen cuadrando: si alguien toca el
+ * equilibrio y estos numeros dejan de ser ciertos, el test falla.
+ */
+export const MEASURED = {
+  /** Tiradas que pagan algo. */
+  hitFrequency: 0.548,
+  /** Una tanda de tiradas gratis cada N tiradas. */
+  freeSpinsEvery: 42,
+  /** Un bonus de cofres cada N tiradas. */
+  bonusEvery: 248,
+  /** Tiradas del juego base que devuelven al menos lo apostado. */
+  atLeastStake: 0.167,
+} as const;
+
 /** Cuantas tiradas gratis sobrevive un wild pegajoso (maquina egipcia). */
 export const STICKY_WILD_LIFE = 2;
 
@@ -49,16 +67,16 @@ export const PAYLINE_COUNT = 20;
 export const BET_LEVELS = [20, 40, 100, 200, 400, 1000, 2000] as const;
 export const DEFAULT_BET_INDEX = 2;
 
-export const STARTING_CREDITS = 10_000;
+export const STARTING_CREDITS = 25_000;
 
 /** Bono de rescate: si te quedas sin creditos, esto es gratis y siempre disponible. */
-export const REFILL_AMOUNT = 1_000;
+export const REFILL_AMOUNT = 2_500;
 export const REFILL_COOLDOWN_MS = 5 * 60 * 1000;
 
 /** Tiradas gratis. */
-export const FREE_SPINS_AWARDED = 10;
+export const FREE_SPINS_AWARDED = 8;
 /** El multiplicador sube 1 cada N tiradas gratis, empezando en x2. */
-export const FREE_SPIN_MULTIPLIER_STEP = 3;
+export const FREE_SPIN_MULTIPLIER_STEP = 4;
 export const FREE_SPIN_MULTIPLIER_MAX = 10;
 /** Scatters durante las tiradas gratis que dan una tanda extra. */
 export const FREE_SPINS_RETRIGGER = 5;
@@ -82,10 +100,34 @@ export const XP_WIN_CAP = 250;
 /** XP necesaria para pasar del nivel n al n+1. */
 export const xpForLevel = (level: number): number => Math.round(120 * Math.pow(level, 1.35));
 
-/** Nivel al que se desbloquea la segunda maquina (tematica egipcia). */
-export const UNLOCK_LEVEL_EGYPT = 10;
-export const UNLOCK_LEVEL_ROULETTE = 3;
-export const UNLOCK_LEVEL_BLACKJACK = 5;
+/**
+ * ---------------------------------------------------------------------------
+ *  DESBLOQUEOS: SE COMPRAN CON FICHAS
+ * ---------------------------------------------------------------------------
+ *  Nada se desbloquea "esperando a subir de nivel": todo tiene un precio en
+ *  fichas y se compra cuando quieras. El nivel sigue existiendo, pero solo
+ *  como marcador de veterania.
+ *
+ *  Se paga UNA vez y queda tuyo para siempre (se guarda en la partida).
+ * ---------------------------------------------------------------------------
+ */
+export const UNLOCK_COST: Record<string, number> = {
+  // Mesas y maquinas
+  roulette: 5_000,
+  blackjack: 10_000,
+  russian: 20_000,
+  egypt: 30_000,
+  // Temas de color
+  'theme:ice': 2_000,
+  'theme:sunset': 5_000,
+  'theme:toxic': 9_000,
+  'theme:royal': 15_000,
+  'theme:gold': 25_000,
+  'theme:mono': 40_000,
+};
+
+/** Precio de un desbloqueo. 0 = gratis (ya viene abierto). */
+export const unlockCost = (id: string): number => UNLOCK_COST[id] ?? 0;
 
 /** Umbrales de celebracion, en multiplos de la apuesta. */
 export const WIN_TIERS = {

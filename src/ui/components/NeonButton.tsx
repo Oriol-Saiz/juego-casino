@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Tone = 'magenta' | 'cyan' | 'gold' | 'ghost' | 'danger';
+type Tone = 'magenta' | 'cyan' | 'gold' | 'violet' | 'ghost' | 'danger';
 
 const TONES: Record<Tone, { border: string; text: string; glow: string; bg: string }> = {
   magenta: {
@@ -20,6 +20,12 @@ const TONES: Record<Tone, { border: string; text: string; glow: string; bg: stri
     text: 'text-neon-gold',
     glow: 'shadow-[0_0_14px_#ffc73a55,inset_0_0_18px_#ffc73a22]',
     bg: 'bg-neon-gold/10 hover:bg-neon-gold/20',
+  },
+  violet: {
+    border: 'border-neon-violet/70',
+    text: 'text-neon-violet',
+    glow: 'shadow-[0_0_14px_#a855f755,inset_0_0_18px_#a855f722]',
+    bg: 'bg-neon-violet/10 hover:bg-neon-violet/20',
   },
   ghost: {
     border: 'border-white/15',

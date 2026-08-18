@@ -63,24 +63,24 @@ export function buildStrip(counts: SymbolCounts): SymbolId[] {
  */
 const NEON_COUNTS: SymbolCounts[] = [
   // Rodillo 1
-  { CHERRY: 9, LEMON: 8, BAR: 7, HORSESHOE: 6, BELL: 6, SEVEN: 5, DIAMOND: 4, WILD: 1, SCATTER: 2 },
+  { CHERRY: 9, LEMON: 8, BAR: 7, HORSESHOE: 6, BELL: 6, SEVEN: 5, DIAMOND: 4, WILD: 1, SCATTER: 3 },
   // Rodillo 2
-  { CHERRY: 9, LEMON: 8, BAR: 7, HORSESHOE: 6, BELL: 6, SEVEN: 5, DIAMOND: 3, WILD: 2, SCATTER: 2 },
+  { CHERRY: 9, LEMON: 8, BAR: 7, HORSESHOE: 6, BELL: 6, SEVEN: 5, DIAMOND: 3, WILD: 2, SCATTER: 3 },
   // Rodillo 3
   { CHERRY: 9, LEMON: 8, BAR: 8, HORSESHOE: 6, BELL: 6, SEVEN: 5, DIAMOND: 3, WILD: 2, SCATTER: 2 },
   // Rodillo 4
   { CHERRY: 10, LEMON: 9, BAR: 8, HORSESHOE: 7, BELL: 6, SEVEN: 4, DIAMOND: 3, WILD: 1, SCATTER: 2 },
   // Rodillo 5
-  { CHERRY: 11, LEMON: 9, BAR: 9, HORSESHOE: 7, BELL: 6, SEVEN: 4, DIAMOND: 2, WILD: 1, SCATTER: 1 },
+  { CHERRY: 11, LEMON: 9, BAR: 9, HORSESHOE: 7, BELL: 6, SEVEN: 4, DIAMOND: 2, WILD: 1, SCATTER: 2 },
 ];
 
 /** Maquina egipcia: tiras mas cortas y mas wilds, mucho mas volatil. */
 const EGYPT_COUNTS: SymbolCounts[] = [
   { BELL: 10, SEVEN: 9, DIAMOND: 8, ANKH: 6, SCARAB: 5, EYE: 4, PHARAOH: 3, WILD: 1, BOOK: 2 },
-  { BELL: 10, SEVEN: 9, DIAMOND: 8, ANKH: 6, SCARAB: 5, EYE: 4, PHARAOH: 2, WILD: 2, BOOK: 2 },
-  { BELL: 10, SEVEN: 9, DIAMOND: 8, ANKH: 6, SCARAB: 5, EYE: 3, PHARAOH: 2, WILD: 2, BOOK: 1 },
+  { BELL: 10, SEVEN: 9, DIAMOND: 8, ANKH: 6, SCARAB: 5, EYE: 4, PHARAOH: 2, WILD: 2, BOOK: 3 },
+  { BELL: 10, SEVEN: 9, DIAMOND: 8, ANKH: 6, SCARAB: 5, EYE: 3, PHARAOH: 2, WILD: 2, BOOK: 2 },
   { BELL: 11, SEVEN: 10, DIAMOND: 8, ANKH: 6, SCARAB: 4, EYE: 3, PHARAOH: 2, WILD: 1, BOOK: 2 },
-  { BELL: 11, SEVEN: 10, DIAMOND: 9, ANKH: 6, SCARAB: 4, EYE: 3, PHARAOH: 1, WILD: 1, BOOK: 1 },
+  { BELL: 11, SEVEN: 10, DIAMOND: 9, ANKH: 6, SCARAB: 4, EYE: 3, PHARAOH: 1, WILD: 1, BOOK: 2 },
 ];
 
 export const NEON_STRIPS: SymbolId[][] = NEON_COUNTS.map(buildStrip);

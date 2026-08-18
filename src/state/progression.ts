@@ -2,7 +2,7 @@ import { createStore, useStore } from './store';
 import { player, playerStore, type MissionProgress } from './playerStore';
 import { ACHIEVEMENTS, type AchievementDef, type ProgressEvent } from '@/data/achievements';
 import { missionById, missionsForDay, todayKey } from '@/data/missions';
-import { creditRewardForLevel, THEMES } from '@/data/themes';
+import { creditRewardForLevel } from '@/data/themes';
 import { audio } from '@/audio/AudioEngine';
 import type { Locale } from '@/i18n';
 
@@ -170,25 +170,12 @@ function checkAchievements(event: ProgressEvent): void {
   }
 }
 
-/** Al subir de nivel: creditos, temas nuevos y el aviso correspondiente. */
+/** Al subir de nivel: fichas y el aviso. Lo demas se compra en el salon. */
 function applyLevelRewards(level: number): void {
-  const state = playerStore.get();
   audio.levelUp();
 
   const credits = creditRewardForLevel(level);
   if (credits > 0) player.addCredits(credits);
-
-  for (const theme of THEMES) {
-    if (theme.unlockLevel === level) {
-      player.unlockTheme(theme.id);
-      pushToast({
-        kind: 'unlock',
-        title: theme.name[state.locale],
-        subtitle: '',
-        color: theme.primary,
-      });
-    }
-  }
 
   pushToast({
     kind: 'levelUp',

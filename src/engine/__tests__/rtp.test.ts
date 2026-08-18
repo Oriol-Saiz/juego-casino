@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { simulate, formatStats } from '../rtpSim';
 import { MACHINES, MACHINE_LIST } from '@/data/machines';
-import { BET_LEVELS, RTP_TARGET, RTP_TOLERANCE, scalarFor } from '../config';
+import { BET_LEVELS, MEASURED, RTP_TARGET, RTP_TOLERANCE, scalarFor } from '../config';
 
 /**
  * ---------------------------------------------------------------------------
@@ -77,5 +77,20 @@ describe('RTP', () => {
     const stats = simulate(MACHINES.egypt.math, { spins: 200_000, bet: 100, seed: 2468 });
     expect(stats.maxWinX).toBeLessThan(20_000);
     expect(stats.freeRtp / stats.rtp).toBeLessThan(0.75);
+  });
+});
+
+/**
+ * Las cifras que el juego ensena en la pantalla de estadisticas tienen que ser
+ * las de verdad. Si alguien cambia el equilibrio y se olvida de actualizarlas,
+ * este test lo canta.
+ */
+describe('las cifras que se ensenan estan medidas', () => {
+  it('la frecuencia de premio y la de tiradas gratis coinciden con lo anunciado', () => {
+    const stats = simulate(MACHINES.neon.math, { spins: 500_000, bet: 100, seed: 31415 });
+    expect(Math.abs(stats.hitFrequency - MEASURED.hitFrequency)).toBeLessThan(0.03);
+    expect(Math.abs(stats.freeSpinsEvery - MEASURED.freeSpinsEvery)).toBeLessThan(8);
+    const bonusEvery = stats.bonusTriggers > 0 ? 500_000 / stats.bonusTriggers : Infinity;
+    expect(Math.abs(bonusEvery - MEASURED.bonusEvery)).toBeLessThan(60);
   });
 });
