@@ -139,6 +139,36 @@ export const MISSION_POOL: MissionDef[] = [
     progress: (e) => (e.kind === 'table' && e.table === 'russian' && e.won > 0 ? 1 : 0),
   },
   {
+    id: 'crash-3',
+    name: { es: 'Tres despegues', en: 'Three launches' },
+    desc: {
+      es: 'Retirate del cohete con premio 3 veces',
+      en: 'Cash out of the rocket with a prize 3 times',
+    },
+    target: 3,
+    reward: 2000,
+    progress: (e) => (e.kind === 'table' && e.table === 'crash' && e.won > 0 ? 1 : 0),
+  },
+  {
+    id: 'mines-3',
+    name: { es: 'Pisando fino', en: 'Light footed' },
+    desc: {
+      es: 'Retirate de las minas con premio 3 veces',
+      en: 'Walk away from the mines with a prize 3 times',
+    },
+    target: 3,
+    reward: 2000,
+    progress: (e) => (e.kind === 'table' && e.table === 'mines' && e.won > 0 ? 1 : 0),
+  },
+  {
+    id: 'board-6',
+    name: { es: 'Seis casillas', en: 'Six tiles' },
+    desc: { es: 'Tira el dado 6 veces en LA RUTA', en: 'Roll the die 6 times on THE ROUTE' },
+    target: 6,
+    reward: 1800,
+    progress: (e) => (e.kind === 'boardRoll' ? 1 : 0),
+  },
+  {
     id: 'scatter-3',
     name: { es: 'Cazador de scatters', en: 'Scatter hunter' },
     desc: { es: 'Consigue 2 scatters o mas 5 veces', en: 'Land 2 or more scatters 5 times' },

@@ -127,6 +127,8 @@ function feedTheRoute(event: ProgressEvent): void {
     case 'freeSpinsEnd':
       player.addBoardDie(2);
       break;
+    // 'boardRoll' no da dados a proposito: el tablero no puede alimentarse a si
+    // mismo o seria una maquina de movimiento perpetuo.
     default:
       break;
   }

@@ -33,6 +33,7 @@ export type ProgressEvent =
   | { kind: 'chestBonus'; prize: number; bet: number }
   | { kind: 'jackpot'; amount: number }
   | { kind: 'refill' }
+  | { kind: 'boardRoll'; tile: string; chips: number; lap: number }
   | { kind: 'levelUp'; level: number }
   | { kind: 'table'; table: TableId; wagered: number; won: number; detail?: string };
 

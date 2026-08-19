@@ -341,7 +341,6 @@ export const en: Record<TranslationKey, string> = {
   'board.noDice': 'Play anything at all to earn dice',
   'board.keys': 'Keys',
   'board.laps': 'Laps',
-  'board.lap': 'Lap {n}',
   'board.vault': 'THE VAULT',
   'board.vaultReady': 'You have all 4 keys',
   'board.openVault': 'OPEN THE VAULT',

@@ -3,6 +3,7 @@ import { NeonButton } from '../components/NeonButton';
 import { ParticleLayer, type ParticleLayerHandle } from '@/ui/effects/ParticleLayer';
 import { useT } from '@/i18n/useT';
 import { player, usePlayer } from '@/state/playerStore';
+import { recordEvent } from '@/state/progression';
 import { audio } from '@/audio/AudioEngine';
 import { systemRng } from '@/engine/rng';
 import {
@@ -151,6 +152,12 @@ export function BoardScreen({ onBack }: { onBack: () => void }) {
       () => {
         player.setBoard(result.state);
         if (result.chips > 0) player.addCredits(result.chips);
+        recordEvent({
+          kind: 'boardRoll',
+          tile: result.tile.kind,
+          chips: result.chips,
+          lap: result.state.lap,
+        });
 
         const style = TILE_STYLE[result.tile.kind];
         switch (result.tile.kind) {

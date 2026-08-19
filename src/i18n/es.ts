@@ -355,7 +355,6 @@ export const es = {
   'board.noDice': 'Juega a lo que sea para ganar dados',
   'board.keys': 'Llaves',
   'board.laps': 'Vueltas',
-  'board.lap': 'Vuelta {n}',
   'board.vault': 'LA BOVEDA',
   'board.vaultReady': 'Tienes las 4 llaves',
   'board.openVault': 'ABRIR LA BOVEDA',
