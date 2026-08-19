@@ -14,6 +14,7 @@ import { RussianRouletteScreen } from './ui/screens/RussianRouletteScreen';
 import { CrashScreen } from './ui/screens/CrashScreen';
 import { MinesScreen } from './ui/screens/MinesScreen';
 import { FeverScreen } from './ui/screens/FeverScreen';
+import { DuelScreen } from './ui/screens/DuelScreen';
 import { SymbolDefs } from './ui/components/SymbolArt';
 import { CasinoBackdrop } from './ui/components/Marquee';
 import { TopBar } from './ui/components/TopBar';
@@ -36,7 +37,8 @@ export type Screen =
   | 'russian'
   | 'crash'
   | 'mines'
-  | 'fever';
+  | 'fever'
+  | 'duel';
 
 export default function App() {
   const state = usePlayer();
@@ -106,6 +108,7 @@ export default function App() {
         {screen === 'crash' && <CrashScreen onBack={() => setScreen('lobby')} />}
         {screen === 'mines' && <MinesScreen onBack={() => setScreen('lobby')} />}
         {screen === 'fever' && <FeverScreen onBack={() => setScreen('lobby')} />}
+        {screen === 'duel' && <DuelScreen onBack={() => setScreen('lobby')} />}
       </main>
 
       {isDevPreviewEnabled() && <DevPreview bet={BET_LEVELS[state.betIndex] ?? 100} />}
