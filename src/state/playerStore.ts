@@ -25,10 +25,21 @@ import {
  */
 
 const SAVE_KEY = 'neon-fortune-save';
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 
-/** Mesas secundarias, para las estadisticas. */
-export type TableId = 'roulette' | 'blackjack' | 'russian';
+/**
+ * Todos los modos que se juegan fuera de los rodillos. El id se usa para tres
+ * cosas a la vez: la estadistica, el precio de desbloqueo y el evento de
+ * progresion, asi que anadir un modo nuevo es tocar esta lista y poco mas.
+ */
+export type TableId =
+  | 'roulette'
+  | 'blackjack'
+  | 'russian'
+  | 'crash'
+  | 'mines'
+  | 'duel'
+  | 'fever';
 
 export interface LifetimeStats {
   spins: number;
@@ -41,9 +52,12 @@ export interface LifetimeStats {
   freeSpinRounds: number;
   bonusRounds: number;
   jackpots: number;
-  rouletteSpins: number;
-  blackjackHands: number;
-  russianRounds: number;
+  /** Rondas jugadas en cada modo, por id. Un solo sitio para todos. */
+  modeRounds: Partial<Record<TableId, number>>;
+  /** Dados y llaves de LA RUTA, y vueltas completadas al tablero. */
+  boardRolls: number;
+  boardLaps: number;
+  vaultsOpened: number;
 }
 
 export interface SessionStats {
@@ -134,9 +148,10 @@ function freshState(): PlayerState {
       freeSpinRounds: 0,
       bonusRounds: 0,
       jackpots: 0,
-      rouletteSpins: 0,
-      blackjackHands: 0,
-      russianRounds: 0,
+      modeRounds: {},
+      boardRolls: 0,
+      boardLaps: 0,
+      vaultsOpened: 0,
     },
     session: freshSession(),
   };
@@ -154,7 +169,11 @@ function load(): PlayerState {
       ...saved,
       // Los objetos anidados se fusionan para que anadir un campo nuevo no
       // deje una partida guardada con huecos.
-      stats: { ...base.stats, ...(saved.stats ?? {}) },
+      stats: {
+        ...base.stats,
+        ...(saved.stats ?? {}),
+        modeRounds: { ...base.stats.modeRounds, ...(saved.stats?.modeRounds ?? {}) },
+      },
       achievements: saved.achievements ?? {},
       unlocked: saved.unlocked ?? base.unlocked,
       redeemedCodes: saved.redeemedCodes ?? base.redeemedCodes,
@@ -310,9 +329,10 @@ export const player = {
         wagered: s.stats.wagered + wagered,
         won: s.stats.won + won,
         biggestWin: Math.max(s.stats.biggestWin, won),
-        rouletteSpins: s.stats.rouletteSpins + (table === 'roulette' ? 1 : 0),
-        blackjackHands: s.stats.blackjackHands + (table === 'blackjack' ? 1 : 0),
-        russianRounds: s.stats.russianRounds + (table === 'russian' ? 1 : 0),
+        modeRounds: {
+          ...s.stats.modeRounds,
+          [table]: (s.stats.modeRounds[table] ?? 0) + 1,
+        },
       },
       session: {
         ...s.session,
@@ -407,6 +427,10 @@ export const xpProgress = (state: PlayerState): { current: number; needed: numbe
 export function isUnlocked(state: PlayerState, id: string): boolean {
   return unlockCost(id) === 0 || state.unlocked.includes(id);
 }
+
+/** Rondas jugadas en un modo concreto. */
+export const roundsOf = (state: PlayerState, mode: TableId): number =>
+  state.stats.modeRounds[mode] ?? 0;
 
 /** Balance neto de la sesion. Puede ser negativo, y se muestra igual. */
 export const sessionNet = (state: PlayerState): number => state.session.won - state.session.wagered;

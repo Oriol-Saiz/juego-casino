@@ -112,11 +112,16 @@ export const xpForLevel = (level: number): number => Math.round(120 * Math.pow(l
  * ---------------------------------------------------------------------------
  */
 export const UNLOCK_COST: Record<string, number> = {
-  // Mesas y maquinas
+  // Mesas y modos
   roulette: 5_000,
   blackjack: 10_000,
+  crash: 12_000,
+  mines: 15_000,
   russian: 20_000,
+  duel: 22_000,
+  fever: 28_000,
   egypt: 30_000,
+  board: 35_000,
   // Temas de color
   'theme:ice': 2_000,
   'theme:sunset': 5_000,

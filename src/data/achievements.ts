@@ -251,7 +251,64 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     },
     tier: 'silver',
     check: ({ stats }) =>
-      stats.spins >= 1 && stats.rouletteSpins >= 1 && stats.blackjackHands >= 1,
+      stats.spins >= 1 &&
+      (stats.modeRounds.roulette ?? 0) >= 1 &&
+      (stats.modeRounds.blackjack ?? 0) >= 1,
+  },
+  {
+    id: 'crash-10x',
+    name: { es: 'Sangre fria', en: 'Cold blood' },
+    desc: {
+      es: 'Retirate del cohete por encima de x10',
+      en: 'Cash out of the rocket above x10',
+    },
+    tier: 'gold',
+    check: ({ event }) =>
+      event.kind === 'table' && event.table === 'crash' && event.won >= event.wagered * 10,
+  },
+  {
+    id: 'mines-clean',
+    name: { es: 'Detector humano', en: 'Human detector' },
+    desc: {
+      es: 'Destapa 10 gemas seguidas sin volar por los aires',
+      en: 'Uncover 10 gems in a row without blowing up',
+    },
+    tier: 'gold',
+    check: ({ event }) =>
+      event.kind === 'table' && event.table === 'mines' && event.won >= event.wagered * 3,
+  },
+  {
+    id: 'fever-combo',
+    name: { es: 'En llamas', en: 'On fire' },
+    desc: {
+      es: 'Llega al combo maximo en la Fiebre de Neon',
+      en: 'Hit the top combo in Neon Fever',
+    },
+    tier: 'platinum',
+    check: ({ event }) =>
+      event.kind === 'table' && event.table === 'fever' && event.detail === 'maxCombo',
+  },
+  {
+    id: 'duel-win',
+    name: { es: 'Sin piedad', en: 'No mercy' },
+    desc: { es: 'Gana un duelo 3-0', en: 'Win a duel 3-0' },
+    tier: 'gold',
+    check: ({ event }) =>
+      event.kind === 'table' && event.table === 'duel' && event.detail === 'sweep',
+  },
+  {
+    id: 'board-lap',
+    name: { es: 'Vuelta completa', en: 'Full lap' },
+    desc: { es: 'Da una vuelta entera a LA RUTA', en: 'Complete a full lap of THE ROUTE' },
+    tier: 'silver',
+    check: ({ stats }) => stats.boardLaps >= 1,
+  },
+  {
+    id: 'vault-open',
+    name: { es: 'Las cuatro llaves', en: 'All four keys' },
+    desc: { es: 'Abre la boveda de LA RUTA', en: 'Open the vault of THE ROUTE' },
+    tier: 'platinum',
+    check: ({ stats }) => stats.vaultsOpened >= 1,
   },
   {
     id: 'russian-first',

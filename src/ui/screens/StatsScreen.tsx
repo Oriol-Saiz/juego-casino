@@ -3,6 +3,7 @@ import { NeonButton } from '../components/NeonButton';
 import { useT } from '@/i18n/useT';
 import {
   player,
+  roundsOf,
   sessionNet,
   sessionReturn,
   usePlayer,
@@ -186,9 +187,14 @@ export function StatsScreen({ onBack }: { onBack: () => void }) {
           <div className="mb-2 text-right font-mono text-[11px] text-chrome-mid">
             {t('level.xp', { current: t.n(xp.current), needed: t.n(xp.needed) })}
           </div>
-          <StatRow label={t('nav.roulette')} value={t.n(state.stats.rouletteSpins)} />
-          <StatRow label={t('nav.blackjack')} value={t.n(state.stats.blackjackHands)} />
-          <StatRow label={t('nav.russian')} value={t.n(state.stats.russianRounds)} />
+          <StatRow label={t('nav.roulette')} value={t.n(roundsOf(state, 'roulette'))} />
+          <StatRow label={t('nav.blackjack')} value={t.n(roundsOf(state, 'blackjack'))} />
+          <StatRow label={t('nav.russian')} value={t.n(roundsOf(state, 'russian'))} />
+          <StatRow label={t('crash.title')} value={t.n(roundsOf(state, 'crash'))} />
+          <StatRow label={t('mines.title')} value={t.n(roundsOf(state, 'mines'))} />
+          <StatRow label={t('fever.title')} value={t.n(roundsOf(state, 'fever'))} />
+          <StatRow label={t('duel.title')} value={t.n(roundsOf(state, 'duel'))} />
+          <StatRow label={t('board.title')} value={t.n(state.stats.boardLaps)} />
           <StatRow
             label={t('ui.jackpot')}
             value={t.n(state.jackpot)}

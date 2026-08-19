@@ -34,6 +34,14 @@ class AudioEngine {
   private bassSynth?: Tone.Synth;
   private sweepSynth?: Tone.Synth;
 
+  /** Motor del cohete: un zumbido continuo cuyo tono sube con el multiplicador. */
+  private engineSynth?: Tone.Synth;
+  private engineFilter?: Tone.Filter;
+  private engineOn = false;
+  /** Ruido grave para explosiones. */
+  private boomSynth?: Tone.MembraneSynth;
+  private blastNoise?: Tone.NoiseSynth;
+
   private musicLoop?: Tone.Loop;
   private musicStep = 0;
   private musicOn = false;
@@ -123,6 +131,31 @@ class AudioEngine {
       envelope: { attack: 0.005, decay: 0.24, sustain: 0.05, release: 0.2 },
       volume: -22,
     }).connect(this.compressor);
+
+    // Motor del cohete: diente de sierra sucio pasado por un filtro que se
+    // abre segun sube el multiplicador. Suena a turbina, no a pitido.
+    this.engineFilter = new Tone.Filter({ frequency: 400, type: 'lowpass', Q: 6 }).connect(
+      this.compressor,
+    );
+    this.engineSynth = new Tone.Synth({
+      oscillator: { type: 'fatsawtooth', count: 3, spread: 40 },
+      envelope: { attack: 0.25, decay: 0.1, sustain: 1, release: 0.35 },
+      volume: -30,
+    }).connect(this.engineFilter);
+
+    // Explosiones: un golpe grave con cuerpo y una nube de ruido encima.
+    this.boomSynth = new Tone.MembraneSynth({
+      pitchDecay: 0.12,
+      octaves: 6,
+      envelope: { attack: 0.001, decay: 0.55, sustain: 0, release: 0.2 },
+      volume: -8,
+    }).connect(this.compressor);
+
+    this.blastNoise = new Tone.NoiseSynth({
+      noise: { type: 'brown' },
+      envelope: { attack: 0.002, decay: 0.5, sustain: 0 },
+      volume: -18,
+    }).connect(this.reverb);
 
     // Barrido ascendente para la anticipacion.
     this.sweepSynth = new Tone.Synth({
@@ -338,6 +371,138 @@ class AudioEngine {
         Tone.Frequency('A5').transpose(Math.floor(speed * 5)).toFrequency(),
         0.015,
       );
+    });
+  }
+
+  // --- Modos nuevos ---------------------------------------------------------
+
+  /**
+   * Arranca el motor del cohete. Se llama UNA vez al empezar la ronda y luego
+   * se va modulando con `rocketThrust`: encender y apagar un oscilador cada
+   * fotograma seria un desastre de rendimiento y de clicks.
+   */
+  rocketStart(): void {
+    this.safe(() => {
+      if (this.engineOn) return;
+      this.engineOn = true;
+      this.engineSynth?.triggerAttack('C2');
+      this.engineFilter?.frequency.cancelScheduledValues(Tone.now());
+      this.engineFilter?.frequency.rampTo(400, 0.1);
+    });
+  }
+
+  /**
+   * Modula el motor segun lo alto que vaya el cohete. `heat` va de 0 a 1: el
+   * filtro se abre, el tono sube y el conjunto se vuelve mas agresivo. Es lo
+   * que hace que a x10 te tiemble el pulso sin que nadie te lo diga.
+   */
+  rocketThrust(heat: number): void {
+    if (!this.engineOn) return;
+    this.safe(() => {
+      const clamped = Math.min(1, Math.max(0, heat));
+      this.engineFilter?.frequency.rampTo(400 + clamped * 3_600, 0.12);
+      this.engineSynth?.frequency.rampTo(
+        Tone.Frequency('C2').transpose(clamped * 24).toFrequency(),
+        0.12,
+      );
+    });
+  }
+
+  rocketStop(): void {
+    if (!this.engineOn) return;
+    this.engineOn = false;
+    this.safe(() => this.engineSynth?.triggerRelease());
+  }
+
+  /** Explosion: el corte seco que hace que sueltes el raton la proxima vez. */
+  explosion(): void {
+    this.rocketStop();
+    this.safe(() => {
+      const now = Tone.now();
+      this.boomSynth?.triggerAttackRelease('C1', 0.6, now);
+      this.blastNoise?.triggerAttackRelease(0.5, now + 0.01);
+      this.sweepSynth?.triggerAttack('C4', now);
+      this.sweepSynth?.frequency.rampTo('C1', 0.45, now);
+      this.sweepSynth?.triggerRelease(now + 0.5);
+    });
+  }
+
+  /**
+   * Gema destapada. El tono sube MEDIO TONO por cada gema seguida: la escala
+   * ascendente es de las cosas mas satisfactorias que existen, y es gratis.
+   */
+  gemPop(step: number): void {
+    this.safe(() => {
+      const now = Tone.now();
+      const note = Tone.Frequency('C5').transpose(Math.min(24, step)).toFrequency();
+      this.coinSynth?.triggerAttackRelease(note, 0.09, now);
+      this.leadSynth?.triggerAttackRelease(
+        Tone.Frequency(note).transpose(12).toFrequency(),
+        0.12,
+        now + 0.02,
+        0.25,
+      );
+    });
+  }
+
+  /** Escalon de combo: un acorde corto que sube con el nivel. */
+  comboUp(level: number): void {
+    this.safe(() => {
+      const roots = ['C4', 'E4', 'G4', 'B4', 'D5', 'F5'];
+      const root = roots[Math.min(level, roots.length - 1)]!;
+      this.leadSynth?.triggerAttackRelease(
+        [root, Tone.Frequency(root).transpose(7).toString()],
+        0.18,
+        Tone.now(),
+        0.5,
+      );
+    });
+  }
+
+  /** Cuenta atras: seco arriba, y cada vez mas agudo cuando queda poco. */
+  clockTick(urgent: boolean): void {
+    this.safe(() => {
+      this.tickSynth?.triggerAttackRelease(urgent ? 'E6' : 'A5', 0.02);
+    });
+  }
+
+  /** Dado rodando: unos cuantos golpecitos desordenados. */
+  diceRoll(): void {
+    this.safe(() => {
+      const now = Tone.now();
+      for (let i = 0; i < 6; i++) {
+        this.reelSynth?.triggerAttackRelease('G2', 0.03, now + i * 0.055 + Math.random() * 0.02);
+      }
+    });
+  }
+
+  /** Paso de ficha en el tablero. */
+  boardStep(index: number): void {
+    this.safe(() => {
+      const scale = ['C5', 'D5', 'E5', 'G5', 'A5'];
+      this.coinSynth?.triggerAttackRelease(scale[index % scale.length]!, 0.06);
+    });
+  }
+
+  /** La boveda abriendose: acorde largo y grave que se abre hacia arriba. */
+  vaultOpen(): void {
+    this.safe(() => {
+      const now = Tone.now();
+      this.boomSynth?.triggerAttackRelease('C2', 0.4, now);
+      this.leadSynth?.triggerAttackRelease(['C3', 'G3', 'C4', 'E4'], 1.4, now + 0.1, 0.6);
+      this.leadSynth?.triggerAttackRelease(['E4', 'G4', 'C5'], 1.2, now + 0.5, 0.5);
+    });
+  }
+
+  /** Punto de duelo: agudo si lo ganas tu, grave y sordo si lo gana el rival. */
+  duelPoint(won: boolean): void {
+    this.safe(() => {
+      const now = Tone.now();
+      if (won) {
+        this.leadSynth?.triggerAttackRelease(['E5', 'B5'], 0.2, now, 0.6);
+      } else {
+        this.bassSynth?.triggerAttackRelease('F2', 0.3, now);
+      }
     });
   }
 

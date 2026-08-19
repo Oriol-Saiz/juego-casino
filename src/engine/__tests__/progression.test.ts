@@ -13,8 +13,8 @@ import { xpForLevel } from '../config';
 import { LOCALES } from '@/i18n';
 
 describe('los logros', () => {
-  it('hay 27, y todos con nombre en los dos idiomas', () => {
-    expect(ACHIEVEMENTS).toHaveLength(27);
+  it('hay 33, y todos con nombre en los dos idiomas', () => {
+    expect(ACHIEVEMENTS).toHaveLength(33);
   });
 
   it('ningun id esta repetido', () => {
@@ -42,9 +42,10 @@ describe('los logros', () => {
       freeSpinRounds: 0,
       bonusRounds: 0,
       jackpots: 0,
-      rouletteSpins: 0,
-      blackjackHands: 0,
-      russianRounds: 0,
+      modeRounds: {},
+      boardRolls: 0,
+      boardLaps: 0,
+      vaultsOpened: 0,
     };
     const context = {
       stats: freshStats,
@@ -69,9 +70,10 @@ describe('los logros', () => {
       freeSpinRounds: 0,
       bonusRounds: 0,
       jackpots: 0,
-      rouletteSpins: 0,
-      blackjackHands: 0,
-      russianRounds: 0,
+      modeRounds: {},
+      boardRolls: 0,
+      boardLaps: 0,
+      vaultsOpened: 0,
     });
     const ctx = (spins: number) => ({
       stats: stats(spins),

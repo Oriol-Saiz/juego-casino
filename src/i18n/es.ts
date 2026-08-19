@@ -279,6 +279,101 @@ export const es = {
     'Los multiplicadores son el inverso exacto de la probabilidad menos la ventaja de la casa. Da igual si te retiras al primer giro o apuras hasta el ultimo: el retorno a largo plazo es {rtp} en todos los casos. Lo que cambia es el riesgo, no la ventaja.',
 
   // --- Generales ---
+  // --- El cohete ---
+  'crash.title': 'EL COHETE',
+  'crash.tagline': 'Sube hasta que explota. Tu decides cuando bajarte.',
+  'crash.launch': 'DESPEGAR',
+  'crash.cashOut': 'RETIRAR',
+  'crash.busted': 'HA EXPLOTADO',
+  'crash.stake': 'Apuesta',
+  'crash.auto': 'Retirada automatica',
+  'crash.manual': 'A mano',
+  'crash.best': 'Tu mejor retirada: x{multiplier}',
+  'crash.noHistory': 'Aun no hay rondas',
+  'crash.fairness':
+    'La probabilidad de que el cohete llegue a un multiplicador m es exactamente (1 - ventaja) / m. Por eso retirarse en x1,20 y aguantar hasta x50 devuelven lo mismo a largo plazo: {rtp}. Cambia el sobresalto, no la ventaja.',
+
+  // --- Fiebre de neon ---
+  'fever.title': 'FIEBRE DE NEON',
+  'fever.tagline': '60 segundos. Cada premio te da mas tiempo.',
+  'fever.start': 'ENTRAR EN FIEBRE',
+  'fever.buyIn': 'Entrada',
+  'fever.combo': 'Combo',
+  'fever.timeLeft': 'Tiempo',
+  'fever.total': 'Acumulado',
+  'fever.spin': 'GIRAR',
+  'fever.over': 'SE ACABO EL TIEMPO',
+  'fever.result': 'Te llevas {amount}',
+  'fever.timeBonus': '+{seconds}s',
+  'fever.maxCombo': 'COMBO MAXIMO',
+  'fever.again': 'Otra fiebre',
+  'fever.rules':
+    'Cada tirada premiada sube el combo y multiplica lo que ganas, ademas de sumarte {bonus} segundos. Una tirada sin premio baja un escalon, nunca lo tira todo. El retorno del modo entero es el mismo {rtp} de siempre.',
+
+  // --- Minas ---
+  'mines.title': 'MINAS DE NEON',
+  'mines.tagline': 'Tu eliges donde pisar y cuantas bombas hay',
+  'mines.bombs': 'Bombas',
+  'mines.start': 'PONER LAS BOMBAS',
+  'mines.cashOut': 'RETIRARME CON {amount}',
+  'mines.gems': 'Gemas',
+  'mines.next': 'Siguiente gema',
+  'mines.boom': 'BOOM',
+  'mines.boomText': 'Ahi estaba una',
+  'mines.cashed': 'TE LLEVAS {amount}',
+  'mines.again': 'Otra partida',
+  'mines.reveal': 'Asi estaba el tablero',
+  'mines.rules':
+    'Con mas bombas cada gema paga mas, porque es mas dificil acertar. Los multiplicadores son el inverso exacto de la probabilidad menos la ventaja, asi que cualquier forma de jugar devuelve el mismo {rtp}.',
+
+  // --- Duelo ---
+  'duel.title': 'DUELO DE MAQUINAS',
+  'duel.tagline': 'Al mejor de 5 contra un rival de la casa',
+  'duel.start': 'RETAR',
+  'duel.spin': 'GIRAR',
+  'duel.you': 'Tu',
+  'duel.rival': 'Rival',
+  'duel.pot': 'Bote',
+  'duel.round': 'Asalto {n} de 5',
+  'duel.won': 'HAS GANADO EL DUELO',
+  'duel.lost': 'TE HA GANADO',
+  'duel.sweep': 'PALIZA 3-0',
+  'duel.again': 'Otro duelo',
+  'duel.pointYou': 'Punto para ti',
+  'duel.pointRival': 'Punto para el rival',
+  'duel.fair':
+    'El rival gira la misma maquina que tu, con el mismo motor y sin ninguna ventaja escondida. Un test comprueba que gana justo la mitad de las veces menos la ventaja de la casa: {rtp} de retorno.',
+
+  // --- La ruta ---
+  'board.title': 'LA RUTA DE NEON',
+  'board.tagline': 'Todo lo que juegas te da dados',
+  'board.roll': 'TIRAR EL DADO',
+  'board.dice': 'Dados',
+  'board.noDice': 'Juega a lo que sea para ganar dados',
+  'board.keys': 'Llaves',
+  'board.lap': 'Vuelta {n}',
+  'board.vault': 'LA BOVEDA',
+  'board.vaultReady': 'Tienes las 4 llaves',
+  'board.openVault': 'ABRIR LA BOVEDA',
+  'board.progress': '{current} de {total} para el siguiente dado',
+  'board.tile.chips': '{amount} fichas',
+  'board.tile.freeSpins': '{n} tiradas gratis',
+  'board.tile.key': 'UNA LLAVE',
+  'board.tile.jump': 'Atajo: avanzas {n}',
+  'board.tile.multiplier': 'Comodin x{n}',
+  'board.tile.nothing': 'Casilla vacia',
+  'board.tile.jackpot': 'Golpe de suerte',
+  'board.rules':
+    'Los dados no se compran: se ganan jugando. Cada {spins} tiradas de tragaperras, o cada ronda ganada en cualquier mesa, te dan uno. La boveda se abre con 4 llaves y reparte un premio gordo.',
+
+  // --- Boveda diaria ---
+  'vault.title': 'BOVEDA DIARIA',
+  'vault.spin': 'GIRAR GRATIS',
+  'vault.streak': 'Dia {n} seguido',
+  'vault.wait': 'Vuelve en {time}',
+  'vault.won': 'Te llevas {amount}',
+  'vault.streakNote': 'Si un dia no entras la racha se pausa, no se borra.',
+
   'common.yes': 'Si',
   'common.no': 'No',
   'common.cancel': 'Cancelar',

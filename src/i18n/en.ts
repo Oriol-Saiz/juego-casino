@@ -265,6 +265,101 @@ export const en: Record<TranslationKey, string> = {
   'russian.fairness':
     'The multipliers are the exact inverse of the probability minus the house edge. It makes no difference whether you walk away on the first spin or push to the last: the long-run return is {rtp} either way. What changes is the risk, not the edge.',
 
+  // --- The rocket ---
+  'crash.title': 'THE ROCKET',
+  'crash.tagline': 'It climbs until it blows. You choose when to get off.',
+  'crash.launch': 'LAUNCH',
+  'crash.cashOut': 'CASH OUT',
+  'crash.busted': 'IT BLEW UP',
+  'crash.stake': 'Stake',
+  'crash.auto': 'Auto cash out',
+  'crash.manual': 'By hand',
+  'crash.best': 'Your best cash out: x{multiplier}',
+  'crash.noHistory': 'No rounds yet',
+  'crash.fairness':
+    'The chance of the rocket reaching a multiplier m is exactly (1 - edge) / m. That is why cashing out at x1.20 and holding to x50 return the same in the long run: {rtp}. What changes is the fright, not the edge.',
+
+  // --- Neon fever ---
+  'fever.title': 'NEON FEVER',
+  'fever.tagline': '60 seconds. Every win buys you more time.',
+  'fever.start': 'ENTER THE FEVER',
+  'fever.buyIn': 'Buy-in',
+  'fever.combo': 'Combo',
+  'fever.timeLeft': 'Time',
+  'fever.total': 'Banked',
+  'fever.spin': 'SPIN',
+  'fever.over': 'TIME IS UP',
+  'fever.result': 'You take {amount}',
+  'fever.timeBonus': '+{seconds}s',
+  'fever.maxCombo': 'TOP COMBO',
+  'fever.again': 'Another fever',
+  'fever.rules':
+    'Every winning spin raises the combo, multiplies what you win and adds {bonus} seconds. A losing spin drops one step, never everything. The return of the whole mode is the usual {rtp}.',
+
+  // --- Mines ---
+  'mines.title': 'NEON MINES',
+  'mines.tagline': 'You pick where to step and how many bombs there are',
+  'mines.bombs': 'Bombs',
+  'mines.start': 'PLANT THE BOMBS',
+  'mines.cashOut': 'WALK AWAY WITH {amount}',
+  'mines.gems': 'Gems',
+  'mines.next': 'Next gem',
+  'mines.boom': 'BOOM',
+  'mines.boomText': 'One was right there',
+  'mines.cashed': 'YOU TAKE {amount}',
+  'mines.again': 'Another game',
+  'mines.reveal': 'This is how the board was',
+  'mines.rules':
+    'With more bombs every gem pays more, because hitting one is harder. The multipliers are the exact inverse of the probability minus the edge, so any way of playing returns the same {rtp}.',
+
+  // --- Duel ---
+  'duel.title': 'MACHINE DUEL',
+  'duel.tagline': 'Best of 5 against a house rival',
+  'duel.start': 'CHALLENGE',
+  'duel.spin': 'SPIN',
+  'duel.you': 'You',
+  'duel.rival': 'Rival',
+  'duel.pot': 'Pot',
+  'duel.round': 'Round {n} of 5',
+  'duel.won': 'YOU WON THE DUEL',
+  'duel.lost': 'THEY BEAT YOU',
+  'duel.sweep': 'CLEAN SWEEP 3-0',
+  'duel.again': 'Another duel',
+  'duel.pointYou': 'Point for you',
+  'duel.pointRival': 'Point for the rival',
+  'duel.fair':
+    'The rival spins the same machine you do, with the same engine and no hidden advantage. A test checks they win exactly half the time minus the house edge: {rtp} return.',
+
+  // --- The route ---
+  'board.title': 'THE NEON ROUTE',
+  'board.tagline': 'Everything you play earns you dice',
+  'board.roll': 'ROLL THE DIE',
+  'board.dice': 'Dice',
+  'board.noDice': 'Play anything at all to earn dice',
+  'board.keys': 'Keys',
+  'board.lap': 'Lap {n}',
+  'board.vault': 'THE VAULT',
+  'board.vaultReady': 'You have all 4 keys',
+  'board.openVault': 'OPEN THE VAULT',
+  'board.progress': '{current} of {total} to the next die',
+  'board.tile.chips': '{amount} chips',
+  'board.tile.freeSpins': '{n} free spins',
+  'board.tile.key': 'A KEY',
+  'board.tile.jump': 'Shortcut: move {n} on',
+  'board.tile.multiplier': 'Wild token x{n}',
+  'board.tile.nothing': 'Empty tile',
+  'board.tile.jackpot': 'Stroke of luck',
+  'board.rules':
+    'Dice are not bought, they are earned by playing. Every {spins} slot spins, or every round won at any table, gives you one. The vault opens with 4 keys and pays out big.',
+
+  // --- Daily vault ---
+  'vault.title': 'DAILY VAULT',
+  'vault.spin': 'FREE SPIN',
+  'vault.streak': 'Day {n} in a row',
+  'vault.wait': 'Come back in {time}',
+  'vault.won': 'You take {amount}',
+  'vault.streakNote': 'Miss a day and the streak pauses, it does not reset.',
+
   'common.yes': 'Yes',
   'common.no': 'No',
   'common.cancel': 'Cancel',
