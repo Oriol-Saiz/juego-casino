@@ -313,6 +313,8 @@ export const es = {
   // --- Minas ---
   'mines.title': 'MINAS DE NEON',
   'mines.tagline': 'Tu eliges donde pisar y cuantas bombas hay',
+  'mines.stake': 'Apuesta',
+  'mines.nextRisk': 'Riesgo de la siguiente',
   'mines.bombs': 'Bombas',
   'mines.start': 'PONER LAS BOMBAS',
   'mines.cashOut': 'RETIRARME CON {amount}',

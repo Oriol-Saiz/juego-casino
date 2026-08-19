@@ -299,6 +299,8 @@ export const en: Record<TranslationKey, string> = {
   // --- Mines ---
   'mines.title': 'NEON MINES',
   'mines.tagline': 'You pick where to step and how many bombs there are',
+  'mines.stake': 'Stake',
+  'mines.nextRisk': 'Risk of the next one',
   'mines.bombs': 'Bombs',
   'mines.start': 'PLANT THE BOMBS',
   'mines.cashOut': 'WALK AWAY WITH {amount}',

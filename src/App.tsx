@@ -12,6 +12,7 @@ import { RouletteScreen } from './ui/screens/RouletteScreen';
 import { BlackjackScreen } from './ui/screens/BlackjackScreen';
 import { RussianRouletteScreen } from './ui/screens/RussianRouletteScreen';
 import { CrashScreen } from './ui/screens/CrashScreen';
+import { MinesScreen } from './ui/screens/MinesScreen';
 import { SymbolDefs } from './ui/components/SymbolArt';
 import { CasinoBackdrop } from './ui/components/Marquee';
 import { TopBar } from './ui/components/TopBar';
@@ -32,7 +33,8 @@ export type Screen =
   | 'roulette'
   | 'blackjack'
   | 'russian'
-  | 'crash';
+  | 'crash'
+  | 'mines';
 
 export default function App() {
   const state = usePlayer();
@@ -100,6 +102,7 @@ export default function App() {
         {screen === 'blackjack' && <BlackjackScreen onBack={() => setScreen('lobby')} />}
         {screen === 'russian' && <RussianRouletteScreen onBack={() => setScreen('lobby')} />}
         {screen === 'crash' && <CrashScreen onBack={() => setScreen('lobby')} />}
+        {screen === 'mines' && <MinesScreen onBack={() => setScreen('lobby')} />}
       </main>
 
       {isDevPreviewEnabled() && <DevPreview bet={BET_LEVELS[state.betIndex] ?? 100} />}
