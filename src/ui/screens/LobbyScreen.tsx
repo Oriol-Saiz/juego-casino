@@ -78,6 +78,7 @@ export function LobbyScreen({ onNavigate }: { onNavigate: (screen: Screen) => vo
     { id: 'russian', screen: 'russian', name: t('russian.title'), color: '#a855f7' },
     { id: 'crash', screen: 'crash', name: t('crash.title'), color: '#22e8ff' },
     { id: 'mines', screen: 'mines', name: t('mines.title'), color: '#b6ff3a' },
+    { id: 'fever', screen: 'fever', name: t('fever.title'), color: '#ff2ea6' },
   ];
 
   const missingFor = (id: string): number => Math.max(0, unlockCost(id) - state.credits);

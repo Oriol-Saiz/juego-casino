@@ -244,10 +244,30 @@ body {
   animation: deny 0.36s ease-in-out both;
 }
 
+/* Numero que sube y se desvanece: el "+0,4s" de la Fiebre */
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -26px);
+  }
+}
+
+.float-up {
+  animation: float-up 0.9s ease-out both;
+}
+
 /* Respeta a quien prefiere menos movimiento */
 @media (prefers-reduced-motion: reduce) {
   .shaking,
-  .deny {
+  .deny,
+  .float-up {
     animation: none;
   }
   .animate-marquee-blink,
