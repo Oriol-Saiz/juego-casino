@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NeonButton } from '../components/NeonButton';
 import { SymbolArt } from '../components/SymbolArt';
 import { SecretCodesPanel } from '../components/SecretCodesPanel';
+import { DailyVault } from '../components/DailyVault';
 import { useT } from '@/i18n/useT';
 import { isUnlocked, player, usePlayer } from '@/state/playerStore';
 import { pushToast } from '@/state/progression';
@@ -164,7 +165,7 @@ export function LobbyScreen({ onNavigate }: { onNavigate: (screen: Screen) => vo
 
       {/* --- Mesas ---------------------------------------------------------- */}
       <h2 className="mb-2 font-body text-xs uppercase tracking-widest text-chrome-mid">
-        {t('nav.roulette')} · {t('nav.blackjack')} · {t('nav.russian')}
+        {t('nav.tables')}
       </h2>
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         {tables.map((table) => {
@@ -239,6 +240,42 @@ export function LobbyScreen({ onNavigate }: { onNavigate: (screen: Screen) => vo
             </button>
           );
         })}
+      </div>
+
+      {/* --- LA RUTA y la boveda: no se apuesta, se regala por jugar -------- */}
+      <h2 className="mb-2 font-body text-xs uppercase tracking-widest text-chrome-mid">
+        {t('board.title')} · {t('vault.title')}
+      </h2>
+      <div className="mb-6 grid gap-3">
+        <button
+          type="button"
+          onClick={() => openOrBuy('board', t('board.title'), () => onNavigate('board'))}
+          className={`glass relative overflow-hidden rounded-xl px-4 py-4 text-left transition-all
+            hover:scale-[1.01] active:scale-[0.99] ${denied === 'board' ? 'deny' : ''}`}
+          style={{ borderColor: isUnlocked(state, 'board') ? '#a855f755' : undefined }}
+        >
+          <div
+            className="absolute inset-0 opacity-20"
+            style={{ background: 'radial-gradient(circle at 85% 20%, #a855f7, transparent 60%)' }}
+          />
+          <div className="relative flex items-center justify-between gap-2">
+            <div>
+              <div className="font-deco text-xl font-black uppercase tracking-wide text-neon-violet">
+                {t('board.title')}
+              </div>
+              <div className="font-body text-[11px] text-chrome-mid">
+                {isUnlocked(state, 'board')
+                  ? `${t('board.tagline')} · ${t('board.dice')}: ${state.board.dice}`
+                  : denied === 'board'
+                    ? t('shop.notEnough', { missing: t.n(missingFor('board')) })
+                    : t('machine.locked', { cost: t.n(unlockCost('board')) })}
+              </div>
+            </div>
+            <PriceTag id="board" />
+          </div>
+        </button>
+
+        <DailyVault />
       </div>
 
       {/* --- Codigos secretos ------------------------------------------------ */}

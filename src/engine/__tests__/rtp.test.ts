@@ -16,7 +16,12 @@ import { BET_LEVELS, MEASURED, RTP_TARGET, RTP_TOLERANCE, scalarFor } from '../c
  * ---------------------------------------------------------------------------
  */
 
-const SPINS = Number(process.env.SIM_SPINS ?? 1_200_000);
+/**
+ * Por defecto se simula lo justo para que el test sea fiable sin bloquear el
+ * proceso tanto tiempo que vitest pierda el latido con su worker. Para medir
+ * `measuredRtp` de verdad se sube a mano: SIM_SPINS=3000000 npm run rtp
+ */
+const SPINS = Number(process.env.SIM_SPINS ?? 700_000);
 
 describe('RTP', () => {
   for (const machine of MACHINE_LIST) {

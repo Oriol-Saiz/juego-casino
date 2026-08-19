@@ -54,6 +54,9 @@ describe('interpolacion', () => {
   it('el reloj de la recarga cuenta en mm:ss', () => {
     expect(formatClock(0)).toBe('0:00');
     expect(formatClock(65_000)).toBe('1:05');
+    // A partir de una hora entran las horas: la boveda diaria espera 20.
+    expect(formatClock(3_600_000)).toBe('1:00:00');
+    expect(formatClock(20 * 3_600_000)).toBe('20:00:00');
     expect(formatClock(300_000)).toBe('5:00');
   });
 });

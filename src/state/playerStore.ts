@@ -1,4 +1,5 @@
 import { createStore, useStore } from './store';
+import { addDie, addProgress, freshBoard, type BoardState } from '@/engine/board';
 import { detectLocale, type Locale } from '@/i18n';
 import {
   DEFAULT_BET_INDEX,
@@ -106,6 +107,11 @@ export interface PlayerState {
   unlocked: string[];
   /** Codigos secretos ya canjeados, para que los de un solo uso no se repitan. */
   redeemedCodes: string[];
+  /** LA RUTA: posicion, dados, llaves y progreso hacia el siguiente dado. */
+  board: BoardState;
+  /** Boveda diaria: cuando se giro por ultima vez y cuantos dias seguidos. */
+  vaultLastAt: number;
+  vaultStreak: number;
 
   stats: LifetimeStats;
   /** No se guarda: la sesion empieza de cero cada vez que abres el juego. */
@@ -137,6 +143,9 @@ function freshState(): PlayerState {
     missionsDay: '',
     unlocked: [],
     redeemedCodes: [],
+    board: freshBoard(),
+    vaultLastAt: 0,
+    vaultStreak: 0,
     stats: {
       spins: 0,
       wagered: 0,
@@ -177,6 +186,7 @@ function load(): PlayerState {
       achievements: saved.achievements ?? {},
       unlocked: saved.unlocked ?? base.unlocked,
       redeemedCodes: saved.redeemedCodes ?? base.redeemedCodes,
+      board: { ...base.board, ...(saved.board ?? {}) },
       session: freshSession(),
       version: SAVE_VERSION,
     };
@@ -341,6 +351,29 @@ export const player = {
         wins: s.session.wins + (won > 0 ? 1 : 0),
       },
     });
+  },
+
+  /** LA RUTA: guarda el tablero tal cual. */
+  setBoard(board: BoardState): void {
+    playerStore.set({ board });
+  },
+
+  /**
+   * Suma tiradas hacia el siguiente dado de LA RUTA. Es lo que hace que jugar a
+   * cualquier cosa alimente el tablero.
+   */
+  addBoardProgress(spins: number): void {
+    playerStore.set((s) => ({ board: addProgress(s.board, spins) }));
+  },
+
+  /** Un dado entero, de golpe (una ronda ganada en cualquier mesa). */
+  addBoardDie(amount = 1): void {
+    playerStore.set((s) => ({ board: addDie(s.board, amount) }));
+  },
+
+  /** Boveda diaria cobrada. */
+  claimVault(streak: number): void {
+    playerStore.set({ vaultLastAt: Date.now(), vaultStreak: streak });
   },
 
   unlockAchievement(id: string): boolean {

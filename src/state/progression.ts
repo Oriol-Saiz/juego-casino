@@ -101,8 +101,35 @@ export function claimMission(id: string): boolean {
 export function recordEvent(event: ProgressEvent): void {
   ensureDailyMissions();
   updateMissions(event);
+  feedTheRoute(event);
   checkAchievements(event);
   if (event.kind === 'levelUp') applyLevelRewards(event.level);
+}
+
+/**
+ * LA RUTA come de todo lo demas. Aqui es donde el tablero deja de ser un modo
+ * suelto y se convierte en la capa que hace que cada tirada de cualquier juego
+ * cuente para algo mas: una tirada suma progreso, y ganar una ronda en
+ * cualquier mesa da un dado entero.
+ */
+function feedTheRoute(event: ProgressEvent): void {
+  switch (event.kind) {
+    case 'spin':
+      player.addBoardProgress(1);
+      break;
+    case 'table':
+      if (event.won > 0) player.addBoardDie(1);
+      break;
+    case 'chestBonus':
+    case 'jackpot':
+      player.addBoardDie(1);
+      break;
+    case 'freeSpinsEnd':
+      player.addBoardDie(2);
+      break;
+    default:
+      break;
+  }
 }
 
 function updateMissions(event: ProgressEvent): void {
